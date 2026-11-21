@@ -1,0 +1,195 @@
+"""Outil du bot or : lit le compte Capital.com DÉMO, calcule le signal, pose les ordres DÉMO.
+
+Garde-fous codés en dur (le bot ne peut pas les contourner) :
+- uniquement l'URL DÉMO de Capital.com : aucun ordre sur un compte réel n'est possible avec ce fichier
+- aucun ordre sans stop-loss, stop du bon côté du prix, risque plafonné à 2,5 € par trade
+- un stop ne peut que se resserrer (jamais s'élargir)
+- 1 seule position or à la fois
+
+Variables d'environnement : CAPITAL_API_KEY, CAPITAL_IDENTIFIER, CAPITAL_PASSWORD (+ NTFY_TOPIC, NOTIF_EMAIL).
+Commandes :
+  python bot.py etat                       compte, positions, ordres en attente
+  python bot.py signal                     calcule le signal du jour (règles de backtest.py)
+  python bot.py ordre --entree X --stop Y --tp Z      pose l'ordre stop d'achat DÉMO (taille calculée)
+  python bot.py stop --deal ID --niveau X  resserre le stop d'une position
+  python bot.py fermer --deal ID           ferme une position (sortie du vendredi, scénario invalidé)
+  python bot.py annuler --ordre ID         annule un ordre en attente
+  python bot.py notifier "texte"           envoie l'alerte
+NB : les noms de champs de l'API viennent de la doc https://open-api.capital.com/ ; à vérifier au 1er lancement démo.
+"""
+import argparse
+import json
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+import pandas as pd
+import requests
+
+from backtest import indicateurs, signal
+
+BASE = "https://demo-api-capital.backend-capital.com/api/v1"   # DÉMO UNIQUEMENT, ne pas changer
+EPIC = "GOLD"
+RISQUE_PCT = 0.02
+RISQUE_MAX_EUR = 2.5
+
+
+class Capital:
+    def __init__(self):
+        self.s = requests.Session()
+        r = self.s.post(f"{BASE}/session",
+                        headers={"X-CAP-API-KEY": os.environ["CAPITAL_API_KEY"]},
+                        json={"identifier": os.environ["CAPITAL_IDENTIFIER"],
+                              "password": os.environ["CAPITAL_PASSWORD"], "encryptedPassword": False},
+                        timeout=30)
+        r.raise_for_status()
+        self.s.headers.update({"CST": r.headers["CST"], "X-SECURITY-TOKEN": r.headers["X-SECURITY-TOKEN"]})
+
+    def get(self, chemin, **params):
+        r = self.s.get(f"{BASE}{chemin}", params=params, timeout=30)
+        r.raise_for_status()
+        return r.json()
+
+    def envoyer(self, methode, chemin, corps=None):
+        r = self.s.request(methode, f"{BASE}{chemin}", json=corps, timeout=30)
+        if r.status_code >= 400:
+            sys.exit(f"Refus API {r.status_code} : {r.text}")
+        return r.json() if r.text else {}
+
+    def bougies_jour(self, n=320):
+        p = self.get(f"/prices/{EPIC}", resolution="DAY", max=n)["prices"]
+        mid = lambda x: (x["bid"] + x["ask"]) / 2
+        d = pd.DataFrame([{"date": x["snapshotTimeUTC"], "Open": mid(x["openPrice"]), "High": mid(x["highPrice"]),
+                           "Low": mid(x["lowPrice"]), "Close": mid(x["closePrice"])} for x in p])
+        d.index = pd.to_datetime(d.pop("date"))
+        return d
+
+    def eurusd(self):
+        s = self.get("/markets/EURUSD")["snapshot"]
+        return (s["bid"] + s["offer"]) / 2
+
+    def capital_eur(self):
+        comptes = self.get("/accounts")["accounts"]
+        c = next((a for a in comptes if a.get("preferred")), comptes[0])
+        return c["balance"]["balance"], c["currency"]
+
+    def positions_or(self):
+        return [p for p in self.get("/positions")["positions"] if p["market"]["epic"] == EPIC]
+
+    def ordres_or(self):
+        return [o for o in self.get("/workingorders")["workingOrders"] if o["workingOrderData"]["epic"] == EPIC]
+
+
+def cmd_etat(api, _):
+    solde, dev = api.capital_eur()
+    marche = api.get(f"/markets/{EPIC}")
+    print(json.dumps({"solde": solde, "devise": dev,
+                      "positions_or": api.positions_or(), "ordres_or": api.ordres_or(),
+                      "regles_marche": marche.get("dealingRules"), "frais_nuit": marche.get("instrument", {}).get("overnightFee"),
+                      "prix": marche.get("snapshot")}, indent=1, default=str))
+
+
+def cmd_signal(api, _):
+    d = indicateurs(api.bougies_jour())
+    i = len(d) - 1
+    r = d.iloc[i]
+    s = signal("repli_mm50", d, i)
+    sortie = {"date_bougie": str(d.index[i].date()), "cloture": round(r.Close, 2), "mm50": round(r.mm50, 2),
+              "mm200": round(r.mm200, 2), "atr14": round(r.atr, 2), "tendance_haussiere": bool(r.haussier)}
+    if s and s[0] == 1:
+        entree = round(s[1], 2)
+        stop = round(min(r.ll5 - 0.1 * r.atr, entree - 1.5 * r.atr), 2)
+        sortie.update(signal="ACHAT", entree=entree, stop=stop, tp=round(entree + 3 * (entree - stop), 2),
+                      stop_suiveur_atr=round(1.5 * r.atr, 2))
+    else:
+        sortie["signal"] = "AUCUN"
+    print(json.dumps(sortie, indent=1))
+
+
+def taille_pour_risque(api, entree, stop):
+    solde, _ = api.capital_eur()
+    # en démo, le solde fictif peut être de 1 000 € ou plus : on raisonne sur CAPITAL_PLAFOND (100 € par défaut)
+    solde = min(solde, float(os.environ.get("CAPITAL_PLAFOND", "100")))
+    risque_eur = min(solde * RISQUE_PCT, RISQUE_MAX_EUR)
+    perte_usd_par_once = entree - stop
+    taille = risque_eur * api.eurusd() / perte_usd_par_once
+    regles = api.get(f"/markets/{EPIC}")["dealingRules"]
+    mini = regles["minDealSize"]["value"]
+    pas = regles.get("minSizeIncrement", {}).get("value", mini) or mini
+    taille = int(taille / pas) * pas
+    if taille < mini:
+        sys.exit(f"PAS DE TRADE : la taille minimale ({mini}) ferait risquer plus que {risque_eur:.2f} €.")
+    risque_reel = taille * perte_usd_par_once / api.eurusd()
+    if risque_reel > RISQUE_MAX_EUR:
+        sys.exit(f"PAS DE TRADE : risque {risque_reel:.2f} € > {RISQUE_MAX_EUR} €.")
+    return round(taille, 4), risque_reel
+
+
+def cmd_ordre(api, a):
+    if not (a.stop < a.entree < a.tp):
+        sys.exit("Refusé : il faut stop < entrée < objectif (achat seul).")
+    if (a.tp - a.entree) < 3 * (a.entree - a.stop) * 0.99:
+        sys.exit("Refusé : l'objectif doit valoir au moins 3 fois le risque.")
+    if api.positions_or() or api.ordres_or():
+        sys.exit("Refusé : une position ou un ordre or existe déjà (1 à la fois).")
+    taille, risque = taille_pour_risque(api, a.entree, a.stop)
+    expire = (datetime.now(timezone.utc) + timedelta(hours=23)).strftime("%Y-%m-%dT%H:%M:%S")
+    corps = {"epic": EPIC, "direction": "BUY", "size": taille, "level": a.entree, "type": "STOP",
+             "stopLevel": a.stop, "profitLevel": a.tp, "goodTillDate": expire}
+    rep = api.envoyer("POST", "/workingorders", corps)
+    print(json.dumps({"ordre_pose": corps, "risque_eur": round(risque, 2), "reponse": rep}, indent=1))
+
+
+def cmd_stop(api, a):
+    pos = next((p for p in api.positions_or() if p["position"]["dealId"] == a.deal), None)
+    if not pos:
+        sys.exit("Position introuvable.")
+    actuel = pos["position"].get("stopLevel")
+    if actuel is None or a.niveau <= actuel:
+        sys.exit(f"Refusé : on ne fait que remonter le stop (actuel {actuel}, demandé {a.niveau}).")
+    corps = {"stopLevel": a.niveau}
+    if pos["position"].get("profitLevel"):
+        corps["profitLevel"] = pos["position"]["profitLevel"]
+    print(json.dumps(api.envoyer("PUT", f"/positions/{a.deal}", corps), indent=1))
+
+
+def cmd_fermer(api, a):
+    print(json.dumps(api.envoyer("DELETE", f"/positions/{a.deal}"), indent=1))
+
+
+def cmd_annuler(api, a):
+    print(json.dumps(api.envoyer("DELETE", f"/workingorders/{a.ordre}"), indent=1))
+
+
+def notifier(texte):
+    topic = os.environ.get("NTFY_TOPIC")
+    if not topic:
+        print("Pas de NTFY_TOPIC : alerte non envoyée.\n" + texte)
+        return
+    entetes = {"Title": "Bot or"}
+    if os.environ.get("NOTIF_EMAIL"):
+        entetes["Email"] = os.environ["NOTIF_EMAIL"]
+    r = requests.post(f"https://ntfy.sh/{topic}", data=texte.encode("utf-8"), headers=entetes, timeout=30)
+    print("Alerte envoyée" if r.ok else f"Alerte non envoyée : {r.status_code} {r.text}")
+
+
+def main():
+    p = argparse.ArgumentParser()
+    sp = p.add_subparsers(dest="cmd", required=True)
+    sp.add_parser("etat"); sp.add_parser("signal")
+    o = sp.add_parser("ordre"); o.add_argument("--entree", type=float, required=True)
+    o.add_argument("--stop", type=float, required=True); o.add_argument("--tp", type=float, required=True)
+    s = sp.add_parser("stop"); s.add_argument("--deal", required=True); s.add_argument("--niveau", type=float, required=True)
+    f = sp.add_parser("fermer"); f.add_argument("--deal", required=True)
+    c = sp.add_parser("annuler"); c.add_argument("--ordre", required=True)
+    n = sp.add_parser("notifier"); n.add_argument("texte")
+    a = p.parse_args()
+    if a.cmd == "notifier":
+        return notifier(a.texte)
+    api = Capital()
+    {"etat": cmd_etat, "signal": cmd_signal, "ordre": cmd_ordre, "stop": cmd_stop,
+     "fermer": cmd_fermer, "annuler": cmd_annuler}[a.cmd](api, a)
+
+
+if __name__ == "__main__":
+    main()
