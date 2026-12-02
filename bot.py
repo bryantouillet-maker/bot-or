@@ -62,7 +62,10 @@ class Capital:
         d = pd.DataFrame([{"date": x["snapshotTimeUTC"], "Open": mid(x["openPrice"]), "High": mid(x["highPrice"]),
                            "Low": mid(x["lowPrice"]), "Close": mid(x["closePrice"])} for x in p])
         d.index = pd.to_datetime(d.pop("date"))
-        return d
+        # on ne garde que des bougies clôturées : une bougie ouverte il y a moins de 20 h est encore en cours
+        maintenant = pd.Timestamp.now(tz="UTC").tz_localize(None)
+        idx = d.index.tz_localize(None) if d.index.tz is not None else d.index
+        return d[idx <= maintenant - pd.Timedelta(hours=20)]
 
     def eurusd(self):
         s = self.get("/markets/EURUSD")["snapshot"]
