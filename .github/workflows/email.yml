@@ -6,6 +6,9 @@ on:
     paths: ["rapports/*.md"]
   workflow_dispatch: {}
 
+permissions:
+  contents: write
+
 jobs:
   email:
     runs-on: ubuntu-latest
@@ -27,5 +30,16 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             python -c "from bot import envoyer_email; import sys; sys.exit(0 if envoyer_email('Bot or : test e-mail', 'Si tu lis ceci, les rapports et les trades t\'arrivent par e-mail.') else 1)"
           else
-            python email_rapports.py "${{ github.event.before }}" "${{ github.sha }}"
+            python email_rapports.py "${{ github.event.before }}" "${{ github.sha }}" 2>&1 | tee sortie_email.txt
+            ! grep -q "non envoyé" sortie_email.txt
           fi
+      - name: Garder le compte rendu de l'envoi
+        if: always()
+        run: |
+          mkdir -p journal
+          { date -u +%Y-%m-%dT%H:%MZ; cat sortie_email.txt 2>/dev/null || echo "pas de sortie"; } > journal/dernier_email.txt
+          git config user.name "bot-email"
+          git config user.email "bot-email@users.noreply.github.com"
+          git add journal/dernier_email.txt
+          git diff --cached --quiet || git commit -m "compte rendu e-mail"
+          git pull --rebase -q origin main && git push -q origin HEAD:main
