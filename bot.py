@@ -207,22 +207,42 @@ def envoyer_email(sujet, texte):
     """E-mail via Gmail (mot de passe d'application). Variables : GMAIL_ADRESSE, GMAIL_MOT_DE_PASSE_APP, NOTIF_EMAIL."""
     import smtplib
     from email.message import EmailMessage
-    adresse, mdp = os.environ.get("GMAIL_ADRESSE"), os.environ.get("GMAIL_MOT_DE_PASSE_APP")
+    adresse = (os.environ.get("GMAIL_ADRESSE") or "").strip()
+    mdp = "".join((os.environ.get("GMAIL_MOT_DE_PASSE_APP") or "").split())   # enlève espaces et retours à la ligne
     if not (adresse and mdp):
         print("E-mail non envoyé : GMAIL_ADRESSE ou GMAIL_MOT_DE_PASSE_APP manquant.")
         return False
-    m = EmailMessage()
-    m["Subject"], m["From"], m["To"] = sujet, adresse, os.environ.get("NOTIF_EMAIL") or adresse
-    m.set_content(texte)
-    try:
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
-            s.login(adresse, mdp.replace(" ", ""))
-            s.send_message(m)
-        print("E-mail envoyé.")
-        return True
-    except Exception as e:
-        print(f"E-mail non envoyé : {e}")
+    if "@" not in adresse:
+        print("E-mail non envoyé : GMAIL_ADRESSE ne ressemble pas à une adresse e-mail.")
         return False
+    if len(mdp) != 16:
+        print(f"Attention : le mot de passe d'application fait {len(mdp)} caractères au lieu de 16.")
+    m = EmailMessage()
+    m["Subject"], m["From"] = sujet, adresse
+    m["To"] = (os.environ.get("NOTIF_EMAIL") or "").strip() or adresse
+    m.set_content(texte)
+    erreurs = []
+    for port in (465, 587):
+        etape = "connexion"
+        try:
+            s = smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) if port == 465 else smtplib.SMTP("smtp.gmail.com", 587, timeout=30)
+            with s:
+                s.ehlo()
+                if port == 587:
+                    s.starttls(); s.ehlo()
+                etape = "identification Gmail"
+                s.login(adresse, mdp)
+                etape = "envoi"
+                s.send_message(m)
+            print(f"E-mail envoyé (port {port}).")
+            return True
+        except smtplib.SMTPAuthenticationError as e:
+            print(f"E-mail non envoyé : Gmail refuse l'adresse ou le mot de passe d'application ({e.smtp_code}).")
+            return False
+        except Exception as e:
+            erreurs.append(f"port {port}, étape {etape} : {type(e).__name__} {e}")
+    print("E-mail non envoyé : " + " | ".join(erreurs))
+    return False
 
 
 def notifier(texte, sujet="Bot or"):
