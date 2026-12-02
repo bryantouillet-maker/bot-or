@@ -1,2 +1,4 @@
-2026-12-02T12:30Z
-Aucun rapport or à envoyer.
+2026-12-02T12:35Z
+E-mail non envoyé : port 465, étape identification Gmail : SMTPServerDisconnected Connection unexpectedly closed | port 587, étape identification Gmail : SMTPServerDisconnected Connection unexpectedly closed
+Alerte GitHub envoyée (e-mail de GitHub).
+Alerte ntfy envoyée.
