@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from bot import alerte_github, envoyer_email
+from bot import alerte_github, envoyer_email, envoyer_ntfy
 
 
 def main():
@@ -26,6 +26,7 @@ def main():
         sujet, texte = f"Bot or : {mode} du {nom[:10]}", Path(f).read_text(encoding="utf-8")
         if not envoyer_email(sujet, texte) and not alerte_github(sujet, texte):
             print("ÉCHEC : rapport non envoyé")
+        envoyer_ntfy(sujet, texte)
 
 
 if __name__ == "__main__":

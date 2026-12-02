@@ -272,15 +272,23 @@ def notifier(texte, sujet="Bot or"):
     """Alerte : e-mail Gmail si possible, sinon e-mail via GitHub ; plus notification ntfy (appli téléphone)."""
     if not envoyer_email(sujet, texte):
         alerte_github(sujet, texte)
+    envoyer_ntfy(sujet, texte)
+
+
+def envoyer_ntfy(sujet, texte):
+    """Notification sur l'appli ntfy du téléphone (canal NTFY_TOPIC)."""
     topic = os.environ.get("NTFY_TOPIC")
     if not topic:
-        return
+        print("Alerte ntfy non envoyée : NTFY_TOPIC manquant.")
+        return False
     try:
-        r = requests.post(f"https://ntfy.sh/{topic}", data=texte.encode("utf-8"),
+        r = requests.post(f"https://ntfy.sh/{topic}", data=texte[:3500].encode("utf-8"),
                           headers={"Title": sujet.encode("ascii", "ignore").decode() or "Bot"}, timeout=30)
-        print("Alerte ntfy envoyée" if r.ok else f"Alerte ntfy non envoyée : {r.status_code} {r.text}")
+        print("Alerte ntfy envoyée." if r.ok else f"Alerte ntfy non envoyée : {r.status_code} {r.text[:200]}")
+        return r.ok
     except Exception as e:
         print(f"Alerte ntfy non envoyée : {e}")
+        return False
 
 
 def main():
