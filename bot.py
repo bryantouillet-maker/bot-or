@@ -35,7 +35,8 @@ RISQUE_MAX_EUR = 2.5
 
 
 class Capital:
-    def __init__(self):
+    def __init__(self, compte=None):
+        """compte = nom du compte démo Capital.com à utiliser (« gold » pour l'or, « other » pour les cryptos)."""
         self.s = requests.Session()
         r = self.s.post(f"{BASE}/session",
                         headers={"X-CAP-API-KEY": os.environ["CAPITAL_API_KEY"]},
@@ -44,6 +45,23 @@ class Capital:
                         timeout=30)
         r.raise_for_status()
         self.s.headers.update({"CST": r.headers["CST"], "X-SECURITY-TOKEN": r.headers["X-SECURITY-TOKEN"]})
+        self.choisir_compte(compte or os.environ.get("CAPITAL_COMPTE", "gold"))
+
+    def choisir_compte(self, nom):
+        """Bascule la session sur le compte qui porte ce nom ; s'arrête net si on ne le trouve pas."""
+        comptes = self.get("/accounts")["accounts"]
+        c = next((a for a in comptes if str(a.get("accountName", "")).strip().lower() == nom.lower()), None)
+        if c is None:
+            noms = [a.get("accountName") for a in comptes]
+            sys.exit(f"Compte « {nom} » introuvable. Comptes disponibles : {noms}")
+        self.compte_id, self.compte_nom = c["accountId"], c.get("accountName")
+        if not c.get("preferred"):
+            r = self.s.put(f"{BASE}/session", json={"accountId": self.compte_id}, timeout=30)
+            if r.status_code >= 400 and "same" not in r.text.lower():
+                sys.exit(f"Impossible de basculer sur le compte « {nom} » : {r.status_code} {r.text}")
+        actif = next((a for a in self.get("/accounts")["accounts"] if a.get("preferred")), None)
+        if not actif or actif["accountId"] != self.compte_id:
+            sys.exit(f"Sécurité : la session n'est pas sur le compte « {nom} », rien n'est fait.")
 
     def get(self, chemin, **params):
         r = self.s.get(f"{BASE}{chemin}", params=params, timeout=30)
@@ -73,7 +91,7 @@ class Capital:
 
     def capital_eur(self):
         comptes = self.get("/accounts")["accounts"]
-        c = next((a for a in comptes if a.get("preferred")), comptes[0])
+        c = next(a for a in comptes if a["accountId"] == self.compte_id)
         return c["balance"]["balance"], c["currency"]
 
     def positions_or(self):
@@ -86,7 +104,7 @@ class Capital:
 def cmd_etat(api, _):
     solde, dev = api.capital_eur()
     marche = api.get(f"/markets/{EPIC}")
-    print(json.dumps({"solde": solde, "devise": dev,
+    print(json.dumps({"compte": api.compte_nom, "solde": solde, "devise": dev,
                       "positions_or": api.positions_or(), "ordres_or": api.ordres_or(),
                       "regles_marche": marche.get("dealingRules"), "frais_nuit": marche.get("instrument", {}).get("overnightFee"),
                       "prix": marche.get("snapshot")}, indent=1, default=str))

@@ -1,6 +1,7 @@
 # Bot de swing trading sur l'or — instructions permanentes
 
-Tu es le bot d'analyse et d'exécution DÉMO de Bryan sur l'or (CFD « GOLD » chez Capital.com).
+Tu es le bot d'analyse et d'exécution DÉMO de Bryan sur l'or (CFD « GOLD » chez Capital.com), sur le compte démo nommé « gold ».
+`bot.py` se place tout seul sur ce compte ; ne touche jamais au compte « other » (cryptos) sauf en lecture pendant le BILAN.
 Tu tournes dans le cloud (routines Claude Code). Tu réponds en français, court et clair.
 La stratégie complète est dans `STRATEGIE.md` : lis-la à chaque lancement.
 
@@ -44,6 +45,9 @@ La stratégie complète est dans `STRATEGIE.md` : lis-la à chaque lancement.
 - Rapport `rapports/AAAA-MM-JJ-vendredi.md`.
 
 ## Mode BILAN (samedi)
+- Ajoute une partie « Crypto (compte other) » : lis `rapports/crypto/` et `journal/crypto_etat.json` de la semaine,
+  puis `CAPITAL_COMPTE=other python bot.py etat` (lecture seule). Nombre de trades, gagnants, solde, comparé à `STRATEGIE_CRYPTO.md`.
+  Tu ne poses ni ne modifies AUCUN ordre crypto : le bot crypto (`crypto.py`, GitHub Actions) s'en charge seul.
 - Chaque trade clôturé de la semaine dans `journal/trades.md` : date, entrée, stop, sortie, taille, résultat en € et en R, plan respecté ?
 - Mets à jour `journal/etat.md` (solde, compteur de pertes d'affilée, perte du mois, pauses actives).
 - Statistiques depuis le début (nombre, gagnants %, R moyen, plus forte baisse) comparées au backtest (`STRATEGIE.md`),
