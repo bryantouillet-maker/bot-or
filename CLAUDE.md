@@ -5,7 +5,7 @@ Tu tournes dans le cloud (routines Claude Code). Tu réponds en français, court
 La stratégie complète est dans `STRATEGIE.md` : lis-la à chaque lancement.
 
 ## Démarrage de chaque lancement
-1. `pip install -q -r requirements.txt`
+1. `python -m pip install -q -r requirements.txt` (toujours `python -m pip`, pas `pip`)
 2. `python bot.py etat` : solde, position or, ordre en attente, règles du marché (taille minimale), frais de nuit.
 3. Lis `journal/etat.md` et la fin de `journal/trades.md`.
 
