@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from bot import envoyer_email
+from bot import alerte_github, envoyer_email
 
 
 def main():
@@ -23,7 +23,9 @@ def main():
     for f in fichiers:
         nom = Path(f).stem                      # ex. 2026-12-02-suivi
         mode = nom.split("-")[-1].upper()
-        envoyer_email(f"Bot or : {mode} du {nom[:10]}", Path(f).read_text(encoding="utf-8"))
+        sujet, texte = f"Bot or : {mode} du {nom[:10]}", Path(f).read_text(encoding="utf-8")
+        if not envoyer_email(sujet, texte) and not alerte_github(sujet, texte):
+            print("ÉCHEC : rapport non envoyé")
 
 
 if __name__ == "__main__":

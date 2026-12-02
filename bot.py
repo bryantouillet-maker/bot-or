@@ -245,9 +245,33 @@ def envoyer_email(sujet, texte):
     return False
 
 
+def alerte_github(sujet, texte):
+    """Crée puis ferme une « issue » GitHub qui mentionne Bryan : GitHub lui envoie un e-mail (et une notification
+    sur l'appli GitHub). Ne marche que dans GitHub Actions (GITHUB_TOKEN, GITHUB_REPOSITORY, ALERTE_MENTION)."""
+    jeton, depot = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not (jeton and depot):
+        return False
+    mention = os.environ.get("ALERTE_MENTION", "")
+    corps = (f"@{mention}\n\n" if mention else "") + texte
+    h = {"Authorization": f"Bearer {jeton}", "Accept": "application/vnd.github+json"}
+    try:
+        r = requests.post(f"https://api.github.com/repos/{depot}/issues", headers=h,
+                          json={"title": sujet[:200], "body": corps[:60000]}, timeout=30)
+        if r.status_code >= 300:
+            print(f"Alerte GitHub non envoyée : {r.status_code} {r.text[:200]}")
+            return False
+        requests.patch(r.json()["url"], headers=h, json={"state": "closed"}, timeout=30)
+        print("Alerte GitHub envoyée (e-mail de GitHub).")
+        return True
+    except Exception as e:
+        print(f"Alerte GitHub non envoyée : {e}")
+        return False
+
+
 def notifier(texte, sujet="Bot or"):
-    """Alerte : e-mail Gmail si configuré, et notification ntfy (appli téléphone) si NTFY_TOPIC existe."""
-    envoyer_email(sujet, texte)
+    """Alerte : e-mail Gmail si possible, sinon e-mail via GitHub ; plus notification ntfy (appli téléphone)."""
+    if not envoyer_email(sujet, texte):
+        alerte_github(sujet, texte)
     topic = os.environ.get("NTFY_TOPIC")
     if not topic:
         return
