@@ -10,8 +10,8 @@ Variables d'environnement : CAPITAL_API_KEY, CAPITAL_IDENTIFIER, CAPITAL_PASSWOR
 Commandes :
   python bot.py etat                       compte, positions, ordres en attente
   python bot.py signal                     calcule le signal du jour (règles de backtest.py)
-  python bot.py ordre --entree X --stop Y --tp Z      pose l'ordre stop d'achat DÉMO (taille calculée)
-  python bot.py stop --deal ID --niveau X  resserre le stop d'une position
+  python bot.py ordre --sens ACHAT|VENTE --entree X --stop Y --tp Z   pose l'ordre stop DÉMO (taille calculée)
+  python bot.py stop --deal ID --niveau X  resserre le stop d'une position (monte en achat, descend en vente)
   python bot.py fermer --deal ID           ferme une position (sortie du vendredi, scénario invalidé)
   python bot.py annuler --ordre ID         annule un ordre en attente
   python bot.py notifier "texte"           envoie l'alerte
@@ -96,10 +96,16 @@ def cmd_signal(api, _):
     s = signal("repli_mm50", d, i)
     sortie = {"date_bougie": str(d.index[i].date()), "cloture": round(r.Close, 2), "mm50": round(r.mm50, 2),
               "mm200": round(r.mm200, 2), "atr14": round(r.atr, 2), "tendance_haussiere": bool(r.haussier)}
+    sortie["tendance_baissiere"] = bool(r.baissier)
     if s and s[0] == 1:
         entree = round(s[1], 2)
         stop = round(min(r.ll5 - 0.1 * r.atr, entree - 1.5 * r.atr), 2)
         sortie.update(signal="ACHAT", entree=entree, stop=stop, tp=round(entree + 3 * (entree - stop), 2),
+                      stop_suiveur_atr=round(1.5 * r.atr, 2))
+    elif s and s[0] == -1:
+        entree = round(s[1], 2)
+        stop = round(max(r.hh5 + 0.1 * r.atr, entree + 1.5 * r.atr), 2)
+        sortie.update(signal="VENTE", entree=entree, stop=stop, tp=round(entree - 3 * (stop - entree), 2),
                       stop_suiveur_atr=round(1.5 * r.atr, 2))
     else:
         sortie["signal"] = "AUCUN"
@@ -111,7 +117,7 @@ def taille_pour_risque(api, entree, stop):
     # en démo, le solde fictif peut être de 1 000 € ou plus : on raisonne sur CAPITAL_PLAFOND (100 € par défaut)
     solde = min(solde, float(os.environ.get("CAPITAL_PLAFOND", "100")))
     risque_eur = min(solde * RISQUE_PCT, RISQUE_MAX_EUR)
-    perte_usd_par_once = entree - stop
+    perte_usd_par_once = abs(entree - stop)
     taille = risque_eur * api.eurusd() / perte_usd_par_once
     regles = api.get(f"/markets/{EPIC}")["dealingRules"]
     mini = regles["minDealSize"]["value"]
@@ -126,15 +132,17 @@ def taille_pour_risque(api, entree, stop):
 
 
 def cmd_ordre(api, a):
-    if not (a.stop < a.entree < a.tp):
-        sys.exit("Refusé : il faut stop < entrée < objectif (achat seul).")
-    if (a.tp - a.entree) < 3 * (a.entree - a.stop) * 0.99:
+    if a.sens == "ACHAT" and not (a.stop < a.entree < a.tp):
+        sys.exit("Refusé : en achat il faut stop < entrée < objectif.")
+    if a.sens == "VENTE" and not (a.tp < a.entree < a.stop):
+        sys.exit("Refusé : en vente il faut objectif < entrée < stop.")
+    if abs(a.tp - a.entree) < 3 * abs(a.entree - a.stop) * 0.99:
         sys.exit("Refusé : l'objectif doit valoir au moins 3 fois le risque.")
     if api.positions_or() or api.ordres_or():
         sys.exit("Refusé : une position ou un ordre or existe déjà (1 à la fois).")
     taille, risque = taille_pour_risque(api, a.entree, a.stop)
     expire = (datetime.now(timezone.utc) + timedelta(hours=23)).strftime("%Y-%m-%dT%H:%M:%S")
-    corps = {"epic": EPIC, "direction": "BUY", "size": taille, "level": a.entree, "type": "STOP",
+    corps = {"epic": EPIC, "direction": "BUY" if a.sens == "ACHAT" else "SELL", "size": taille, "level": a.entree, "type": "STOP",
              "stopLevel": a.stop, "profitLevel": a.tp, "goodTillDate": expire}
     rep = api.envoyer("POST", "/workingorders", corps)
     print(json.dumps({"ordre_pose": corps, "risque_eur": round(risque, 2), "reponse": rep}, indent=1))
@@ -145,8 +153,11 @@ def cmd_stop(api, a):
     if not pos:
         sys.exit("Position introuvable.")
     actuel = pos["position"].get("stopLevel")
-    if actuel is None or a.niveau <= actuel:
-        sys.exit(f"Refusé : on ne fait que remonter le stop (actuel {actuel}, demandé {a.niveau}).")
+    vente = pos["position"].get("direction") == "SELL"
+    if actuel is None:
+        sys.exit("Refusé : position sans stop trouvé.")
+    if (not vente and a.niveau <= actuel) or (vente and a.niveau >= actuel):
+        sys.exit(f"Refusé : on ne fait que resserrer le stop (actuel {actuel}, demandé {a.niveau}).")
     corps = {"stopLevel": a.niveau}
     if pos["position"].get("profitLevel"):
         corps["profitLevel"] = pos["position"]["profitLevel"]
@@ -177,7 +188,8 @@ def main():
     p = argparse.ArgumentParser()
     sp = p.add_subparsers(dest="cmd", required=True)
     sp.add_parser("etat"); sp.add_parser("signal")
-    o = sp.add_parser("ordre"); o.add_argument("--entree", type=float, required=True)
+    o = sp.add_parser("ordre"); o.add_argument("--sens", choices=["ACHAT", "VENTE"], required=True)
+    o.add_argument("--entree", type=float, required=True)
     o.add_argument("--stop", type=float, required=True); o.add_argument("--tp", type=float, required=True)
     s = sp.add_parser("stop"); s.add_argument("--deal", required=True); s.add_argument("--niveau", type=float, required=True)
     f = sp.add_parser("fermer"); f.add_argument("--deal", required=True)

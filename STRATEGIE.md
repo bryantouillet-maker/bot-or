@@ -1,4 +1,13 @@
-# Stratégie « Repli sur la MM50 » — or, swing, achat seul
+# Stratégie « Repli sur la MM50 » — or, swing, achat et vente
+
+> Mise à jour du 02/12/2026 : Bryan ajoute la VENTE (parier sur la baisse) en tendance baissière, règles en miroir.
+> Backtest de la vente seule : 2004-2017 −0,5 %/an, 2018-2026 0,0 %/an (16 trades). Achat + vente : +0,5 %/an puis +1,6 %/an,
+> pire baisse 7 à 16 %. La vente n'a pas rapporté sur l'historique (l'or a surtout monté) ; la démo dira si elle vaut le coup.
+>
+> **Vente, en miroir de l'achat** : tendance baissière (clôture < MM200 et MM50 < MM200), rebond jusqu'à moins d'une
+> demi-ATR de la MM50 sur 3 jours, clôture sous le plus bas de la veille → vente stop au plus bas du jour − 0,1 ATR.
+> Stop : le plus haut entre (plus haut des 5 derniers jours + 0,1 ATR) et (entrée + 1,5 ATR). Objectif entrée − 3 × risque.
+> Stop au prix d'entrée à +1R, puis stop suiveur à clôture + 1,5 ATR (il ne fait que descendre).
 
 Construite le 21/11/2026 à partir du questionnaire de Bryan et d'un backtest sur 22 ans (2004-2026).
 

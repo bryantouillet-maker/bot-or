@@ -12,9 +12,11 @@ La stratégie complète est dans `STRATEGIE.md` : lis-la à chaque lancement.
 ## Règles fixes (ne jamais les changer toi-même)
 - PHASE DÉMO : tu ne poses des ordres QUE sur le compte démo, via `python bot.py`. Aucun autre moyen (pas de curl vers l'API).
   Le passage en argent réel est décidé par Bryan seul ; ce jour-là tu ne poses plus aucun ordre : tu lui envoies l'ordre à recopier.
-- Achat seulement. 1 position or maximum. Le stop-loss est attaché à l'ordre AVANT l'entrée (`bot.py ordre` le fait).
+- Achat ET vente (depuis le 02/12/2026, choix de Bryan) : ACHAT en tendance haussière, VENTE en tendance baissière.
+  1 position or maximum. Le stop-loss est attaché à l'ordre AVANT l'entrée (`bot.py ordre` le fait).
 - Risque 2 % du solde par trade (2 € pour 100 €), plafond 2,5 €. Si la taille minimale dépasse ce risque : pas de trade.
-- Objectif à 3 fois le risque. À +1R (clôture), stop au prix d'entrée. Ensuite stop suiveur : clôture − 1,5 ATR, seulement s'il remonte.
+- Objectif à 3 fois le risque. À +1R (clôture), stop au prix d'entrée. Ensuite stop suiveur à 1,5 ATR de la clôture :
+  en achat clôture − 1,5 ATR (le stop ne fait que monter), en vente clôture + 1,5 ATR (le stop ne fait que descendre).
 - Interdit d'élargir un stop. Durée 5 jours maximum. Rien d'ouvert le week-end.
 - Pas de nouvel ordre si une annonce majeure (Fed/FOMC, inflation US CPI, emploi US NFP, BCE) tombe avant l'expiration
   de l'ordre ou dans les 2 jours suivants. Vérifie le calendrier économique (Investing.com, ForexFactory).
@@ -31,8 +33,9 @@ La stratégie complète est dans `STRATEGIE.md` : lis-la à chaque lancement.
 ## Mode SUIVI (lundi à jeudi après la clôture de 23 h)
 - Position ouverte : `bot.py etat`, gain en R à la clôture. À +1R : `bot.py stop` au prix d'entrée. Puis stop suiveur.
   5e jour atteint ou scénario invalidé : `bot.py fermer`.
-- Aucune position : `bot.py signal`. Si ACHAT et que toutes les règles sont respectées (pause, annonces, filtre) :
-  `bot.py ordre --entree … --stop … --tp …` (ordre stop valable 23 h). Sinon, note « pas de trade » et pourquoi.
+- Aucune position : `bot.py signal`. Si ACHAT ou VENTE et que toutes les règles sont respectées (pause, annonces, filtre) :
+  `bot.py ordre --sens ACHAT|VENTE --entree … --stop … --tp …` avec les valeurs exactes du signal (ordre stop valable 23 h).
+  Sinon, note « pas de trade » et pourquoi.
 - Ordre en attente non déclenché : il expire seul ; ne le relance que si le signal du jour le redonne.
 - Rapport `rapports/AAAA-MM-JJ-suivi.md`.
 
@@ -43,7 +46,8 @@ La stratégie complète est dans `STRATEGIE.md` : lis-la à chaque lancement.
 ## Mode BILAN (samedi)
 - Chaque trade clôturé de la semaine dans `journal/trades.md` : date, entrée, stop, sortie, taille, résultat en € et en R, plan respecté ?
 - Mets à jour `journal/etat.md` (solde, compteur de pertes d'affilée, perte du mois, pauses actives).
-- Statistiques depuis le début (nombre, gagnants %, R moyen, plus forte baisse) comparées au backtest (`STRATEGIE.md`).
+- Statistiques depuis le début (nombre, gagnants %, R moyen, plus forte baisse) comparées au backtest (`STRATEGIE.md`),
+  séparément pour les ACHATS et pour les VENTES (colonne « Sens » du journal).
 - Toutes les 10 positions : propositions dans `journal/propositions.md`.
 - Rapport `rapports/AAAA-MM-JJ-bilan.md`.
 
