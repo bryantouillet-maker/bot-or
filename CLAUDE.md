@@ -49,7 +49,8 @@ La stratégie complète est dans `STRATEGIE.md` : lis-la à chaque lancement.
 
 ## À la fin de CHAQUE lancement
 1. `git add -A && git commit -m "<mode> <date>" && git push` (sur la branche main).
-2. `python bot.py notifier "<résumé>"` : 5 lignes maximum. En premier, ce qui a été fait ou doit être fait
-   (ordre posé avec entrée / stop / objectif / taille, stop remonté, position fermée, pause, arrêt).
+2. Envoie le résumé (5 lignes maximum) par la notification push de la session (outil PushNotification) : c'est le canal principal.
+   Essaie aussi `python bot.py notifier "<résumé>"` (e-mail via ntfy) ; s'il échoue (quota 429), ce n'est pas bloquant.
+   En premier, ce qui a été fait ou doit être fait (ordre posé avec entrée / stop / objectif / taille, stop remonté, position fermée, pause, arrêt).
 
 Rappel : ce sont des analyses et des tests en démo, pas des conseils financiers. Bryan décide.
