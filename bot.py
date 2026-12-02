@@ -203,16 +203,40 @@ def cmd_annuler(api, a):
     print(json.dumps(api.envoyer("DELETE", f"/workingorders/{a.ordre}"), indent=1))
 
 
-def notifier(texte):
+def envoyer_email(sujet, texte):
+    """E-mail via Gmail (mot de passe d'application). Variables : GMAIL_ADRESSE, GMAIL_MOT_DE_PASSE_APP, NOTIF_EMAIL."""
+    import smtplib
+    from email.message import EmailMessage
+    adresse, mdp = os.environ.get("GMAIL_ADRESSE"), os.environ.get("GMAIL_MOT_DE_PASSE_APP")
+    if not (adresse and mdp):
+        print("E-mail non envoyé : GMAIL_ADRESSE ou GMAIL_MOT_DE_PASSE_APP manquant.")
+        return False
+    m = EmailMessage()
+    m["Subject"], m["From"], m["To"] = sujet, adresse, os.environ.get("NOTIF_EMAIL") or adresse
+    m.set_content(texte)
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
+            s.login(adresse, mdp.replace(" ", ""))
+            s.send_message(m)
+        print("E-mail envoyé.")
+        return True
+    except Exception as e:
+        print(f"E-mail non envoyé : {e}")
+        return False
+
+
+def notifier(texte, sujet="Bot or"):
+    """Alerte : e-mail Gmail si configuré, et notification ntfy (appli téléphone) si NTFY_TOPIC existe."""
+    envoyer_email(sujet, texte)
     topic = os.environ.get("NTFY_TOPIC")
     if not topic:
-        print("Pas de NTFY_TOPIC : alerte non envoyée.\n" + texte)
         return
-    entetes = {"Title": "Bot or"}
-    if os.environ.get("NOTIF_EMAIL"):
-        entetes["Email"] = os.environ["NOTIF_EMAIL"]
-    r = requests.post(f"https://ntfy.sh/{topic}", data=texte.encode("utf-8"), headers=entetes, timeout=30)
-    print("Alerte envoyée" if r.ok else f"Alerte non envoyée : {r.status_code} {r.text}")
+    try:
+        r = requests.post(f"https://ntfy.sh/{topic}", data=texte.encode("utf-8"),
+                          headers={"Title": sujet.encode("ascii", "ignore").decode() or "Bot"}, timeout=30)
+        print("Alerte ntfy envoyée" if r.ok else f"Alerte ntfy non envoyée : {r.status_code} {r.text}")
+    except Exception as e:
+        print(f"Alerte ntfy non envoyée : {e}")
 
 
 def main():

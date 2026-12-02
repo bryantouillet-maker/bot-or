@@ -239,7 +239,7 @@ def main():
             h.write("\n".join(journal) + "\n\n")
         actions = [l for l in journal if "ORDRE" in l or "fermeture" in l or "resserré" in l or "terminé" in l or "ARRÊT" in l]
         if actions:
-            notifier("Crypto (démo other)\n" + "\n".join(actions)[:900])
+            notifier("\n".join(journal)[:4000], sujet=f"Bot crypto (démo Other) : {len(actions)} action(s)")
 
 
 if __name__ == "__main__":

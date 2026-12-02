@@ -1,0 +1,31 @@
+name: E-mail des rapports or
+
+on:
+  push:
+    branches: [main]
+    paths: ["rapports/*.md"]
+  workflow_dispatch: {}
+
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q requests pandas numpy
+      - name: Envoi
+        env:
+          GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
+          GMAIL_MOT_DE_PASSE_APP: ${{ secrets.GMAIL_MOT_DE_PASSE_APP }}
+          NOTIF_EMAIL: ${{ secrets.NOTIF_EMAIL }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python -c "from bot import envoyer_email; import sys; sys.exit(0 if envoyer_email('Bot or : test e-mail', 'Si tu lis ceci, les rapports et les trades t\'arrivent par e-mail.') else 1)"
+          else
+            python email_rapports.py "${{ github.event.before }}" "${{ github.sha }}"
+          fi
