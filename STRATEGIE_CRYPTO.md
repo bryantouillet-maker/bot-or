@@ -1,37 +1,40 @@
-# Stratégie crypto « Repli sur l'EMA 50 » — compte démo « other »
+# Stratégie crypto DAY TRADING « Cassure en tendance » — compte démo « other »
 
-Créée le 02/12/2026 à la demande de Bryan : trader le plus souvent possible, avec une règle claire.
-Le bot (`crypto.py`) tourne seul toutes les 4 h via GitHub Actions, sans intelligence artificielle : les règles sont dans le code.
+Mise à jour le 02/12/2026 à la demande de Bryan : day trading, le plus de trades possible avec une règle claire.
+Le bot (`crypto.py`) tourne seul **toutes les heures** via GitHub Actions, sans intelligence artificielle : les règles sont dans le code.
 
-## Marchés
-8 cryptos en CFD : BTC, ETH, SOL, XRP, BNB, ADA, DOGE, LTC (contre dollar). Achat ET vente.
+## Cryptos tradées (CFD contre dollar, achat ET vente)
+Bitcoin (BTCUSD), Ethereum (ETHUSD), Solana (SOLUSD), XRP (XRPUSD), BNB (BNBUSD), Cardano (ADAUSD),
+Dogecoin (DOGEUSD), Litecoin (LTCUSD). Une crypto absente chez Capital.com est simplement ignorée.
 
-## Entrée (bougies de 4 h clôturées)
+## Entrée (bougies de 1 h clôturées)
 - Tendance : achat si clôture > EMA200 et EMA50 > EMA200 ; vente si l'inverse.
-- Repli : sur les 3 dernières bougies, le prix est revenu à moins d'une demi-ATR de l'EMA50.
-- Reprise : la clôture dépasse le plus haut de la bougie précédente (achat) ou casse son plus bas (vente).
-- Ordre stop au plus haut + 0,1 ATR (achat) ou au plus bas − 0,1 ATR (vente), valable 4 h,
+- Cassure : la clôture dépasse le plus haut des 20 dernières heures (achat) ou casse leur plus bas (vente).
+- Ordre stop au plus haut + 0,1 ATR (achat) ou au plus bas − 0,1 ATR (vente), valable 55 minutes,
   **stop-loss et objectif attachés à l'ordre avant l'entrée**.
+- Entrées seulement de 6 h à 18 h UTC (7 h-19 h à Paris l'hiver), quand le marché est le plus actif.
 
 ## Sortie
-- Stop-loss : 1,5 ATR de l'entrée. Objectif : 2 fois le risque.
-- À +1R : stop au prix d'entrée, puis stop suiveur à 1,5 ATR de la clôture (il ne fait que se resserrer).
-- Sortie forcée après 5 jours (30 bougies).
+- Stop-loss : 2 ATR de l'entrée. Objectif : 3 fois le risque.
+- À +1R : stop au prix d'entrée, puis stop suiveur à 2 ATR de la clôture (il ne fait que se resserrer).
+- **À 21 h UTC (22 h à Paris l'hiver), tout est fermé et les ordres en attente annulés** : rien ne reste ouvert la nuit,
+  donc pas de frais de nuit.
 
 ## Argent
-- Risque 0,5 % du solde par trade, 3 positions maximum en même temps (1,5 % de risque total au pire).
+- Risque 0,5 % du solde par trade, 3 positions maximum en même temps.
 - Arrêt total des nouvelles entrées si le solde perd 20 % depuis le départ.
 
-## Backtest (8 cryptos, bougies 4 h, janvier 2025 → décembre 2026, frais estimés 0,15 % + 0,07 %/jour)
-| Variante | 1re moitié | 2e moitié |
+## Backtest day trading (8 cryptos, bougies 1 h, déc. 2024 → déc. 2026, écart estimé 0,15 % par trade)
+| Variante | 1re année | 2e année |
 |---|---|---|
-| **Repli EMA, stop 1,5 ATR, objectif 2R (retenue)** | 7,4 trades/semaine, R moyen +0,04, 100 → 112 | 6,3/semaine, +0,03, 100 → 108 |
-| Repli EMA, stop 2 ATR, objectif 3R | 5,2/semaine, +0,19, 100 → 158 | 5,0/semaine, 0,00, 100 → 98 |
-| Cassure 20 bougies, stop 1,5 ATR, 2R | 5,2/semaine, +0,16, 100 → 147 | 4,5/semaine, −0,08, 100 → 83 |
-| RSI 2 en tendance, stop 2 ATR, 3R | 3,7/semaine, +0,03, 100 → 104 | 3,1/semaine, +0,08, 100 → 111 |
+| **Cassure, stop 2 ATR, objectif 3R (retenue)** | 14 trades/semaine, R moyen +0,05, 100 → 138, pire baisse 27 % | 11/semaine, +0,13, 100 → 203, pire baisse 30 % |
+| Cassure, stop 1,5 ATR, 2R | 16/semaine, +0,02, 100 → 114 | 14/semaine, +0,06, 100 → 141 |
+| Repli EMA, stop 2 ATR, 3R | 21/semaine, +0,04, 100 → 141 | 20/semaine, −0,06, 100 → 49 |
+| RSI 2, stop 2 ATR, 3R | 10/semaine, +0,05, 100 → 122 | 9/semaine, −0,11, 100 → 58 |
+| Stops serrés (1 ATR) : toutes les méthodes | perdantes | très perdantes (jusqu'à −99 %) |
 
-Les chiffres « 100 → » sont calculés avec 1 % de risque par trade ; pire baisse 26-28 % à ce niveau, d'où le choix de 0,5 %.
-La variante retenue est la seule qui gagne un peu sur les deux moitiés, avec le plus de trades. Son avantage est mince
-(+0,03 R par trade) : les frais réels de Capital.com peuvent l'effacer. La démo sert à le vérifier.
+Les chiffres « 100 → » sont calculés avec 1 % de risque par trade ; le bot prend 0,5 % pour diviser les baisses par deux environ.
+Seule la cassure avec stop large gagne sur les deux années. Les stops serrés, typiques du « scalping », perdent tous à cause de l'écart.
+L'avantage reste petit (+0,05 à +0,13 R par trade) : les frais réels de Capital.com peuvent l'effacer. La démo sert à le vérifier.
 
-Limites : 2 ans de données seulement (Yahoo, prix au comptant, pas les CFD Capital.com), frais estimés, exécution simplifiée.
+Limites : 2 ans de données Yahoo (prix au comptant, pas les CFD Capital.com), écart estimé, GitHub peut décaler un passage de quelques minutes.

@@ -1,12 +1,13 @@
-"""Bot crypto automatique — compte démo Capital.com « other ».
+"""Bot crypto automatique en DAY TRADING — compte démo Capital.com « other ».
 
-Tourne toutes les 4 h (GitHub Actions), juste après la clôture d'une bougie 4 h. Sans intelligence artificielle :
+Tourne toutes les heures (GitHub Actions), juste après la clôture d'une bougie 1 h. Rien ne reste ouvert la nuit. Sans intelligence artificielle :
 les règles sont entièrement dans ce fichier (voir STRATEGIE_CRYPTO.md).
 
 Garde-fous codés en dur :
 - adresse DÉMO uniquement (BASE de bot.py) et compte « other » uniquement, vérifié avant toute action
 - chaque ordre part AVEC son stop-loss et son objectif ; un stop ne fait que se resserrer
 - 0,5 % de risque par trade, 3 positions maximum, arrêt total si le solde perd 20 % depuis le départ
+- entrées de 6 h à 18 h UTC seulement ; à partir de 21 h UTC tout est fermé et annulé (pas de frais de nuit)
 Usage : python crypto.py            (un passage complet)
         python crypto.py --essai    (calcule et affiche, ne pose et ne modifie aucun ordre)
 """
@@ -28,9 +29,12 @@ CRYPTOS = {"BTC": "BTCUSD", "ETH": "ETHUSD", "SOL": "SOLUSD", "XRP": "XRPUSD",
            "BNB": "BNBUSD", "ADA": "ADAUSD", "DOGE": "DOGEUSD", "LTC": "LTCUSD"}
 RISQUE = 0.005
 MAX_POS = 3
-K_STOP = 1.5
-OBJECTIF_R = 2
-MAX_BARRES = 30            # 30 bougies de 4 h = 5 jours
+K_STOP = 2
+OBJECTIF_R = 3
+STRATEGIE = "cassure"
+HEURE_PREMIERE_ENTREE = 6   # UTC, heure de la bougie d'entrée
+HEURE_DERNIERE_ENTREE = 18
+HEURE_FERMETURE = 21        # UTC : tout est fermé à ce passage et après
 ARRET_TOTAL = 0.80         # solde < 80 % du départ -> plus aucune entrée
 ETAT = Path(__file__).parent / "journal" / "crypto_etat.json"
 RAPPORTS = Path(__file__).parent / "rapports" / "crypto"
@@ -48,8 +52,8 @@ def charger_etat():
     return {"capital_depart": None, "suivi": {}}
 
 
-def bougies_4h(api, epic, n=300):
-    p = api.get(f"/prices/{epic}", resolution="HOUR_4", max=n)["prices"]
+def bougies(api, epic, n=300):
+    p = api.get(f"/prices/{epic}", resolution="HOUR", max=n)["prices"]
     mid = lambda x: (x["bid"] + x["ask"]) / 2
     d = pd.DataFrame([{"date": x["snapshotTimeUTC"], "Open": mid(x["openPrice"]), "High": mid(x["highPrice"]),
                        "Low": mid(x["lowPrice"]), "Close": mid(x["closePrice"])} for x in p])
@@ -57,7 +61,7 @@ def bougies_4h(api, epic, n=300):
     if d.index.tz is not None:
         d.index = d.index.tz_localize(None)
     maintenant = pd.Timestamp.now(tz="UTC").tz_localize(None)
-    return d[d.index <= maintenant - pd.Timedelta(hours=4)]      # bougies clôturées seulement
+    return d[d.index <= maintenant - pd.Timedelta(hours=1)]      # bougies clôturées seulement
 
 
 def epic_existe(api, epic):
@@ -80,7 +84,7 @@ def taille(api, epic, entree, stop, solde, eurusd):
     return round(t, 8), None
 
 
-def gerer_positions(api, etat, positions, essai):
+def gerer_positions(api, etat, positions, essai, soir):
     for p in positions:
         pos, epic = p["position"], p["market"]["epic"]
         suivi = etat["suivi"].get(epic)
@@ -90,13 +94,12 @@ def gerer_positions(api, etat, positions, essai):
             note(f"- {epic} : position sans suivi du bot, laissée telle quelle.")
             continue
         suivi.setdefault("entree", entree)
-        d = indicateurs(bougies_4h(api, epic))
+        d = indicateurs(bougies(api, epic))
         c = d.iloc[-1]
         risque = suivi["risque_init"]
         gain_r = sens * (c.Close - entree) / risque
-        barres = int((d.index[-1] - pd.Timestamp(suivi["ouvert_le"])) / pd.Timedelta(hours=4))
-        if barres >= MAX_BARRES:
-            note(f"- {epic} : 5 jours atteints, fermeture ({gain_r:+.2f} R).")
+        if soir:
+            note(f"- {epic} : fermeture du soir, pas de position la nuit ({gain_r:+.2f} R).")
             if not essai:
                 api.envoyer("DELETE", f"/positions/{pos['dealId']}")
                 etat["suivi"].pop(epic, None)
@@ -142,9 +145,19 @@ def main():
             note(f"- {epic} : position ou ordre terminé (stop, objectif ou expiration).")
             etat["suivi"].pop(epic)
 
-    gerer_positions(api, etat, positions, essai)
+    soir = maintenant.hour >= HEURE_FERMETURE
+    gerer_positions(api, etat, positions, essai, soir)
+    if soir:
+        for o in ordres:
+            note(f"- {o['workingOrderData']['epic']} : ordre en attente annulé (soir).")
+            if not essai:
+                api.envoyer("DELETE", f"/workingorders/{o['workingOrderData']['dealId']}")
+                etat["suivi"].pop(o["workingOrderData"]["epic"], None)
 
-    if solde < etat["capital_depart"] * ARRET_TOTAL:
+    heure_entree = (maintenant.hour) % 24   # la bougie d'entrée est celle qui commence maintenant
+    if soir or not (HEURE_PREMIERE_ENTREE <= heure_entree <= HEURE_DERNIERE_ENTREE):
+        note(f"- Hors des heures d'entrée ({HEURE_PREMIERE_ENTREE} h-{HEURE_DERNIERE_ENTREE} h UTC) : aucun nouvel ordre.")
+    elif solde < etat["capital_depart"] * ARRET_TOTAL:
         note(f"ARRÊT TOTAL : solde sous {ARRET_TOTAL:.0%} du départ. Aucune nouvelle entrée.")
     else:
         places = MAX_POS - len(epics_pris)
@@ -153,11 +166,11 @@ def main():
                 break
             if epic in epics_pris or not epic_existe(api, epic):
                 continue
-            d = indicateurs(bougies_4h(api, epic))
+            d = indicateurs(bougies(api, epic))
             if len(d) < 3:
                 continue
             i = len(d) - 1
-            s = signal("repli_ema", d, i)
+            s = signal(STRATEGIE, d, i)
             if not s:
                 continue
             sens, entree = s
@@ -174,10 +187,10 @@ def main():
                 corps = {"epic": epic, "direction": "BUY" if sens == 1 else "SELL", "size": t,
                          "level": round(entree, 6), "type": "STOP",
                          "stopLevel": round(stop, 6), "profitLevel": round(tp, 6),
-                         "goodTillDate": (maintenant + timedelta(hours=4)).strftime("%Y-%m-%dT%H:%M:%S")}
+                         "goodTillDate": (maintenant + timedelta(minutes=55)).strftime("%Y-%m-%dT%H:%M:%S")}
                 api.envoyer("POST", "/workingorders", corps)
                 etat["suivi"][epic] = {"sens": sens, "risque_init": abs(entree - stop),
-                                       "ouvert_le": str(d.index[i] + pd.Timedelta(hours=4))}
+                                       "ouvert_le": str(d.index[i] + pd.Timedelta(hours=1))}
             places -= 1
         if places == MAX_POS - len(epics_pris):
             note("- Aucun nouveau signal.")
