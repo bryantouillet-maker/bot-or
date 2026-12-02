@@ -1,0 +1,2 @@
+2026-12-02T12:25Z
+E-mail non envoyé : port 465, étape identification Gmail : SMTPServerDisconnected Connection unexpectedly closed | port 587, étape identification Gmail : SMTPServerDisconnected Connection unexpectedly closed
