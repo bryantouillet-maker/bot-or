@@ -72,6 +72,41 @@ def epic_existe(api, epic):
         return False
 
 
+def envoyer_sur(api, methode, chemin, corps=None):
+    """Une modification ou fermeture refusée est notée, sans arrêter le reste du passage."""
+    try:
+        return api.envoyer(methode, chemin, corps)
+    except SystemExit as e:
+        note(f"- ÉCHEC {methode} {chemin} : {e}")
+
+
+def poser_ordre(api, epic, corps, entree, stop):
+    """Pose l'ordre (stop-loss inclus). Si Capital.com exige un stop garanti, réessaie avec un stop garanti
+    au MÊME niveau, à condition qu'il respecte la distance minimale ; sinon, pas de trade. Ne plante jamais le passage."""
+    try:
+        api.envoyer("POST", "/workingorders", corps)
+        return True
+    except SystemExit as e:
+        if "guaranteed-stop-loss.required" not in str(e):
+            note(f"- {epic} : ordre refusé ({e}).")
+            return False
+    regles = api.get(f"/markets/{epic}")["dealingRules"]
+    mini = (regles.get("minGuaranteedStopDistance") or {})
+    distance = abs(entree - stop)
+    distance_mini = mini.get("value", 0) * (entree / 100 if mini.get("unit") == "PERCENTAGE" else 1)
+    if distance < distance_mini:
+        note(f"- {epic} : stop garanti obligatoire mais notre stop ({distance:.6g}) est plus proche que le minimum "
+             f"({distance_mini:.6g}) : pas de trade.")
+        return False
+    try:
+        api.envoyer("POST", "/workingorders", dict(corps, guaranteedStop=True))
+        note(f"- {epic} : ordre posé avec STOP GARANTI (exigé par Capital.com, une petite prime est payée s'il est touché).")
+        return True
+    except SystemExit as e:
+        note(f"- {epic} : ordre avec stop garanti refusé ({e}).")
+        return False
+
+
 def taille(api, epic, entree, stop, solde, eurusd):
     regles = api.get(f"/markets/{epic}")["dealingRules"]
     mini = regles["minDealSize"]["value"]
@@ -101,7 +136,7 @@ def gerer_positions(api, etat, positions, essai, soir):
         if soir:
             note(f"- {epic} : fermeture du soir, pas de position la nuit ({gain_r:+.2f} R).")
             if not essai:
-                api.envoyer("DELETE", f"/positions/{pos['dealId']}")
+                envoyer_sur(api, "DELETE", f"/positions/{pos['dealId']}")
                 etat["suivi"].pop(epic, None)
             continue
         nouveau = stop
@@ -115,7 +150,7 @@ def gerer_positions(api, etat, positions, essai, soir):
                 corps = {"stopLevel": round(nouveau, 6)}
                 if pos.get("profitLevel"):
                     corps["profitLevel"] = pos["profitLevel"]
-                api.envoyer("PUT", f"/positions/{pos['dealId']}", corps)
+                envoyer_sur(api, "PUT", f"/positions/{pos['dealId']}", corps)
         else:
             note(f"- {epic} : {gain_r:+.2f} R, rien à changer.")
 
@@ -151,7 +186,7 @@ def main():
         for o in ordres:
             note(f"- {o['workingOrderData']['epic']} : ordre en attente annulé (soir).")
             if not essai:
-                api.envoyer("DELETE", f"/workingorders/{o['workingOrderData']['dealId']}")
+                envoyer_sur(api, "DELETE", f"/workingorders/{o['workingOrderData']['dealId']}")
                 etat["suivi"].pop(o["workingOrderData"]["epic"], None)
 
     heure_entree = (maintenant.hour) % 24   # la bougie d'entrée est celle qui commence maintenant
@@ -188,7 +223,8 @@ def main():
                          "level": round(entree, 6), "type": "STOP",
                          "stopLevel": round(stop, 6), "profitLevel": round(tp, 6),
                          "goodTillDate": (maintenant + timedelta(minutes=55)).strftime("%Y-%m-%dT%H:%M:%S")}
-                api.envoyer("POST", "/workingorders", corps)
+                if not poser_ordre(api, epic, corps, entree, stop):
+                    continue
                 etat["suivi"][epic] = {"sens": sens, "risque_init": abs(entree - stop),
                                        "ouvert_le": str(d.index[i] + pd.Timedelta(hours=1))}
             places -= 1

@@ -165,7 +165,17 @@ def cmd_ordre(api, a):
     expire = (datetime.now(timezone.utc) + timedelta(hours=23)).strftime("%Y-%m-%dT%H:%M:%S")
     corps = {"epic": EPIC, "direction": "BUY" if a.sens == "ACHAT" else "SELL", "size": taille, "level": a.entree, "type": "STOP",
              "stopLevel": a.stop, "profitLevel": a.tp, "goodTillDate": expire}
-    rep = api.envoyer("POST", "/workingorders", corps)
+    try:
+        rep = api.envoyer("POST", "/workingorders", corps)
+    except SystemExit as e:
+        if "guaranteed-stop-loss.required" not in str(e):
+            raise
+        mini = api.get(f"/markets/{EPIC}")["dealingRules"].get("minGuaranteedStopDistance") or {}
+        dist_mini = mini.get("value", 0) * (a.entree / 100 if mini.get("unit") == "PERCENTAGE" else 1)
+        if abs(a.entree - a.stop) < dist_mini:
+            sys.exit(f"PAS DE TRADE : stop garanti exigé et notre stop est plus proche que le minimum ({dist_mini:.2f}).")
+        corps["guaranteedStop"] = True       # même niveau de stop, garanti par Capital.com (petite prime si touché)
+        rep = api.envoyer("POST", "/workingorders", corps)
     print(json.dumps({"ordre_pose": corps, "risque_eur": round(risque, 2), "reponse": rep}, indent=1))
 
 
