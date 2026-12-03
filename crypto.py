@@ -1,6 +1,6 @@
-"""Bot crypto automatique en DAY TRADING — compte démo Capital.com « other ».
+"""Bot crypto automatique, H24 du lundi au vendredi — compte démo Capital.com « other ».
 
-Tourne toutes les heures (GitHub Actions), juste après la clôture d'une bougie 1 h. Rien ne reste ouvert la nuit. Sans intelligence artificielle :
+Tourne deux fois par heure (GitHub Actions). Les positions peuvent rester ouvertes la nuit en semaine, rien le week-end. Sans intelligence artificielle :
 les règles sont entièrement dans ce fichier (voir STRATEGIE_CRYPTO.md).
 
 Garde-fous codés en dur :
@@ -8,7 +8,7 @@ Garde-fous codés en dur :
 - chaque ordre part AVEC son stop-loss et son objectif ; un stop ne fait que se resserrer
 - 0,5 % de risque par trade, 3 positions maximum, arrêt total si le solde perd 20 % depuis le départ
 - limite du jour : plus aucune entrée si le solde perd 2 % depuis le premier passage du jour (UTC)
-- entrées de 6 h à 18 h UTC seulement ; à partir de 21 h UTC tout est fermé et annulé (pas de frais de nuit)
+- entrées du lundi 0 h au vendredi 19 h UTC ; le vendredi à 21 h UTC tout est fermé et annulé jusqu'au lundi
 Usage : python crypto.py            (un passage complet)
         python crypto.py --essai    (calcule et affiche, ne pose et ne modifie aucun ordre)
 """
@@ -33,9 +33,20 @@ MAX_POS = 3
 K_STOP = 2
 OBJECTIF_R = 3
 STRATEGIE = "cassure"
-HEURE_PREMIERE_ENTREE = 6   # UTC, heure de la bougie d'entrée
-HEURE_DERNIERE_ENTREE = 18
-HEURE_FERMETURE = 21        # UTC : tout est fermé à ce passage et après
+# H24 du lundi au vendredi (demande de Bryan, 03/12) : entrées du lundi 0 h au vendredi 19 h (bougie d'entrée, UTC),
+# positions gardées la nuit en semaine, tout fermé et annulé le vendredi à 21 h UTC, rien le samedi ni le dimanche.
+HEURE_DERNIERE_ENTREE_VENDREDI = 19
+HEURE_FERMETURE_VENDREDI = 21
+
+
+def ferme(t):
+    """Vrai du vendredi 21 h UTC au lundi 0 h UTC."""
+    return t.weekday() >= 5 or (t.weekday() == 4 and t.hour >= HEURE_FERMETURE_VENDREDI)
+
+
+def entree_permise(t):
+    return t.weekday() < 4 or (t.weekday() == 4 and t.hour <= HEURE_DERNIERE_ENTREE_VENDREDI)
+
 ARRET_TOTAL = 0.80         # solde < 80 % du départ -> plus aucune entrée
 LIMITE_JOUR = 0.02         # -2 % depuis le premier passage du jour UTC -> plus aucune entrée ce jour-là
 MAX_RETARD_ATR = 0.5       # prix déjà au-delà de l'entrée : entrée au marché si l'écart est < 0,5 ATR, sinon rien
@@ -219,7 +230,7 @@ def gerer_positions(api, etat, positions, essai, soir):
         risque = suivi["risque_init"]
         gain_r = sens * (c.Close - entree) / risque
         if soir:
-            note(f"- {epic} : fermeture du soir, pas de position la nuit ({gain_r:+.2f} R).")
+            note(f"- {epic} : fermeture du week-end, rien d'ouvert le samedi et le dimanche ({gain_r:+.2f} R).")
             if not essai:
                 envoyer_sur(api, "DELETE", f"/positions/{pos['dealId']}")
                 etat["suivi"].pop(epic, None)
@@ -287,18 +298,19 @@ def main():
                          "profitLevel": tp, "goodTillDate": x.get("goodTillDate"),
                          "guaranteedStop": bool(x.get("guaranteedStop"))})
 
-    # la nuit entière compte comme « soir » : si GitHub saute le passage de 21 h, le suivant ferme quand même
-    soir = maintenant.hour >= HEURE_FERMETURE or maintenant.hour < HEURE_PREMIERE_ENTREE
+    # H24 du lundi au vendredi : tout le week-end (du vendredi 21 h UTC au lundi 0 h) compte comme fermé.
+    # Si GitHub saute le passage de vendredi 21 h, le suivant ferme quand même.
+    soir = ferme(maintenant)
     gerer_positions(api, etat, positions, essai, soir)
     if soir:
         for o in ordres:
-            note(f"- {o['workingOrderData']['epic']} : ordre en attente annulé (soir).")
+            note(f"- {o['workingOrderData']['epic']} : ordre en attente annulé (week-end).")
             if not essai:
                 envoyer_sur(api, "DELETE", f"/workingorders/{o['workingOrderData']['dealId']}")
                 etat["suivi"].pop(o["workingOrderData"]["epic"], None)
 
     # limite de perte du jour : le solde de référence est celui du premier passage du jour UTC
-    # (la nuit tout est fermé, donc il ne contient pas de gain latent)
+    # (il peut contenir le gain ou la perte latente d'une position gardée la nuit)
     jour = etat.get("jour") or {}
     if jour.get("date") != f"{maintenant:%Y-%m-%d}":
         jour = {"date": f"{maintenant:%Y-%m-%d}", "solde_debut": solde, "arret_signale": False}
@@ -319,9 +331,9 @@ def main():
                 envoyer_sur(api, "DELETE", f"/workingorders/{o['workingOrderData']['dealId']}")
                 etat["suivi"].pop(o["workingOrderData"]["epic"], None)
 
-    heure_entree = (maintenant.hour) % 24   # la bougie d'entrée est celle qui commence maintenant
-    if soir or not (HEURE_PREMIERE_ENTREE <= heure_entree <= HEURE_DERNIERE_ENTREE):
-        note(f"- Hors des heures d'entrée ({HEURE_PREMIERE_ENTREE} h-{HEURE_DERNIERE_ENTREE} h UTC) : aucun nouvel ordre.")
+    # la bougie d'entrée est celle qui commence maintenant
+    if soir or not entree_permise(maintenant):
+        note(f"- Hors des heures d'entrée (lundi 0 h - vendredi {HEURE_DERNIERE_ENTREE_VENDREDI} h UTC) : aucun nouvel ordre.")
     elif limite_jour:
         pass
     elif solde < etat["capital_depart"] * ARRET_TOTAL:
