@@ -139,6 +139,15 @@ def gerer_positions(api, etat, positions, essai, soir):
                 envoyer_sur(api, "DELETE", f"/positions/{pos['dealId']}")
                 etat["suivi"].pop(epic, None)
             continue
+        objectif = pos.get("profitLevel")
+        if not objectif and not soir:
+            # Capital.com n'a pas gardé l'objectif de l'ordre : on le remet (3R depuis le prix d'entrée réel)
+            objectif = round(entree + sens * OBJECTIF_R * risque, 6)
+            note(f"- {epic} : objectif absent sur la position, remis à {objectif}.")
+            if not essai and stop is not None:
+                envoyer_sur(api, "PUT", f"/positions/{pos['dealId']}",
+                            {"stopLevel": stop, "profitLevel": objectif,
+                             "guaranteedStop": bool(pos.get("guaranteedStop"))})
         nouveau = stop
         if gain_r >= 1:
             nouveau = entree if stop is None else (max(stop, entree) if sens == 1 else min(stop, entree))
@@ -147,9 +156,9 @@ def gerer_positions(api, etat, positions, essai, soir):
         if stop is not None and nouveau is not None and ((sens == 1 and nouveau > stop) or (sens == -1 and nouveau < stop)):
             note(f"- {epic} : {gain_r:+.2f} R, stop resserré {stop} -> {round(nouveau, 6)}.")
             if not essai:
-                corps = {"stopLevel": round(nouveau, 6)}
-                if pos.get("profitLevel"):
-                    corps["profitLevel"] = pos["profitLevel"]
+                corps = {"stopLevel": round(nouveau, 6), "guaranteedStop": bool(pos.get("guaranteedStop"))}
+                if objectif:
+                    corps["profitLevel"] = objectif
                 envoyer_sur(api, "PUT", f"/positions/{pos['dealId']}", corps)
         else:
             note(f"- {epic} : {gain_r:+.2f} R, rien à changer.")
@@ -242,7 +251,7 @@ def main():
         f = RAPPORTS / f"{maintenant:%Y-%m-%d}.md"
         with f.open("a", encoding="utf-8") as h:
             h.write("\n".join(journal) + "\n\n")
-        actions = [l for l in journal if "ORDRE" in l or "fermeture" in l or "resserré" in l or "terminé" in l or "ARRÊT" in l]
+        actions = [l for l in journal if "ORDRE" in l or "objectif absent" in l or "fermeture" in l or "resserré" in l or "terminé" in l or "ARRÊT" in l]
         if actions:
             notifier("\n".join(journal)[:4000], sujet=f"Bot crypto (démo Other) : {len(actions)} action(s)")
 
