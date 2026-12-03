@@ -1,20 +1,14 @@
 {
  "capital_depart": 1000.0,
  "suivi": {
-  "BTCUSD": {
-   "sens": -1,
-   "risque_init": 1818.421428571426,
-   "ouvert_le": "2026-12-03 10:00:00"
-  },
-  "ETHUSD": {
-   "sens": -1,
-   "risque_init": 49.56285714285718,
-   "ouvert_le": "2026-12-03 10:00:00"
-  },
   "SOLUSD": {
    "sens": -1,
    "risque_init": 2.25,
-   "ouvert_le": "2026-12-03 10:00:00"
+   "ouvert_le": "2026-12-03 10:00:00",
+   "entree": 64.0295
   }
+ },
+ "deja": {
+  "XRPUSD": "2026-12-03 11:00:00"
  }
 }
