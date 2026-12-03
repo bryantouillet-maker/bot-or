@@ -1,9 +1,14 @@
 name: Bot crypto (démo other)
 
+# GitHub saute souvent les déclenchements horaires. Chaque lancement reste donc actif près de 6 h
+# et fait lui-même un passage à h+5 et h+35. Le lancement suivant attend son tour (concurrency)
+# et prend le relais dès que le précédent s'arrête : le bot tourne en continu.
 on:
   schedule:
-    - cron: "5,35 * * * *"   # deux fois par heure : GitHub en saute souvent ; une bougie ne donne qu'un ordre
+    - cron: "5 * * * *"
   workflow_dispatch: {}
+  push:
+    paths: [".github/workflows/crypto.yml", "crypto.py"]   # redémarre dès qu'on modifie le bot
 
 permissions:
   contents: write
@@ -16,14 +21,14 @@ concurrency:
 jobs:
   passage:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: python -m pip install -q requests pandas numpy
-      - name: Passage du bot
+      - name: Passages du bot (toutes les 30 min pendant ~5 h 45)
         env:
           CAPITAL_API_KEY: ${{ secrets.CAPITAL_API_KEY }}
           CAPITAL_IDENTIFIER: ${{ secrets.CAPITAL_IDENTIFIER }}
@@ -34,12 +39,21 @@ jobs:
           GMAIL_MOT_DE_PASSE_APP: ${{ secrets.GMAIL_MOT_DE_PASSE_APP }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ALERTE_MENTION: bryantouillet-maker
-        run: python crypto.py
-      - name: Enregistrer le journal
-        if: always()
         run: |
           git config user.name "bot-crypto"
           git config user.email "bot-crypto@users.noreply.github.com"
-          git add journal/crypto_etat.json rapports/crypto || true
-          git diff --cached --quiet || git commit -m "crypto $(date -u +%Y-%m-%dT%H:%MZ)"
-          git pull --rebase -q origin main && git push -q origin HEAD:main
+          fin=$(( $(date +%s) + 345*60 ))
+          while true; do
+            git pull --rebase -q origin main || true
+            python crypto.py || echo "Passage en erreur, on continue."
+            git add journal/crypto_etat.json rapports/crypto || true
+            git diff --cached --quiet || git commit -q -m "crypto $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase -q origin main && git push -q origin HEAD:main || echo "Push refusé, réessai au prochain passage."
+            # prochain passage à h+5 ou h+35
+            m=$(( 10#$(date -u +%M) )); s=$(( 10#$(date -u +%S) ))
+            if [ $m -lt 5 ]; then attente=$(( (5-m)*60 - s ))
+            elif [ $m -lt 35 ]; then attente=$(( (35-m)*60 - s ))
+            else attente=$(( (65-m)*60 - s )); fi
+            [ $(( $(date +%s) + attente )) -gt $fin ] && break
+            sleep $attente
+          done
