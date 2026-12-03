@@ -9,6 +9,9 @@ La stratégie complète est dans `STRATEGIE.md` : lis-la à chaque lancement.
 1. `python -m pip install -q -r requirements.txt` (toujours `python -m pip`, pas `pip`)
 2. `python bot.py etat` : solde, position or, ordre en attente, règles du marché (taille minimale), frais de nuit.
 3. Lis `journal/etat.md` et la fin de `journal/trades.md`.
+4. `python bot.py verifier` : contrôle que l'ordre ou la position or a bien SON STOP-LOSS ET SON OBJECTIF chez Capital.com
+   (il remet ce qui manque, d'après `journal/plan_or.json`). Recopie sa sortie dans le rapport. S'il échoue sur une position
+   sans stop-loss, ferme-la (`bot.py fermer`) et alerte Bryan.
 
 ## Règles fixes (ne jamais les changer toi-même)
 - PHASE DÉMO : tu ne poses des ordres QUE sur le compte démo, via `python bot.py`. Aucun autre moyen (pas de curl vers l'API).

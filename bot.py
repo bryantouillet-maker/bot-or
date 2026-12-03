@@ -22,6 +22,7 @@ import json
 import os
 import sys
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -32,6 +33,7 @@ BASE = "https://demo-api-capital.backend-capital.com/api/v1"   # DÉMO UNIQUEMEN
 EPIC = "GOLD"
 RISQUE_PCT = 0.02
 RISQUE_MAX_EUR = 2.5
+PLAN_OR = Path(__file__).parent / "journal" / "plan_or.json"   # stop et objectif prévus du dernier ordre or
 
 
 class Capital:
@@ -176,7 +178,44 @@ def cmd_ordre(api, a):
             sys.exit(f"PAS DE TRADE : stop garanti exigé et notre stop est plus proche que le minimum ({dist_mini:.2f}).")
         corps["guaranteedStop"] = True       # même niveau de stop, garanti par Capital.com (petite prime si touché)
         rep = api.envoyer("POST", "/workingorders", corps)
-    print(json.dumps({"ordre_pose": corps, "risque_eur": round(risque, 2), "reponse": rep}, indent=1))
+    confirmation = api.get(f"/confirms/{rep['dealReference']}") if rep.get("dealReference") else {}
+    if str(confirmation.get("dealStatus", "")).upper() == "REJECTED":
+        sys.exit(f"ORDRE REFUSÉ par Capital.com : {confirmation}")
+    PLAN_OR.write_text(json.dumps({"stop": a.stop, "tp": a.tp, "sens": a.sens, "entree": a.entree}), encoding="utf-8")
+    print(json.dumps({"ordre_pose": corps, "risque_eur": round(risque, 2), "reponse": rep, "confirmation": confirmation}, indent=1))
+    cmd_verifier(api, a)
+
+
+def cmd_verifier(api, _):
+    """Contrôle que l'ordre ou la position or a bien chez Capital.com son stop-loss ET son objectif ; remet l'objectif
+    s'il manque (valeur du plan, journal/plan_or.json). N'élargit jamais un stop. Écrit un compte rendu clair."""
+    plan = json.loads(PLAN_OR.read_text(encoding="utf-8")) if PLAN_OR.exists() else {}
+    lignes = []
+    for o in api.ordres_or():
+        x = o["workingOrderData"]
+        lignes.append(f"Ordre {x['direction']} à {x.get('orderLevel')} : stop {x.get('stopLevel')}, objectif {x.get('profitLevel')}, "
+                      f"garanti {bool(x.get('guaranteedStop'))}")
+        if not x.get("stopLevel"):
+            lignes.append("ALERTE : ordre SANS stop-loss -> annulé.")
+            api.envoyer("DELETE", f"/workingorders/{x['dealId']}")
+        elif not x.get("profitLevel") and plan.get("tp"):
+            api.envoyer("PUT", f"/workingorders/{x['dealId']}",
+                        {"level": x.get("orderLevel"), "stopLevel": x.get("stopLevel"), "profitLevel": plan["tp"],
+                         "goodTillDate": x.get("goodTillDate"), "guaranteedStop": bool(x.get("guaranteedStop"))})
+            lignes.append(f"Objectif absent : remis à {plan['tp']}.")
+    for p in api.positions_or():
+        x = p["position"]
+        lignes.append(f"Position {x['direction']} {x.get('size')} à {x.get('level')} : stop {x.get('stopLevel')}, "
+                      f"objectif {x.get('profitLevel')}, garanti {bool(x.get('guaranteedStop'))}, résultat {x.get('upl')}")
+        if not x.get("stopLevel") and plan.get("stop"):
+            api.envoyer("PUT", f"/positions/{x['dealId']}", {"stopLevel": plan["stop"],
+                        **({"profitLevel": x["profitLevel"]} if x.get("profitLevel") else {})})
+            lignes.append(f"ALERTE : position SANS stop-loss : stop remis à {plan['stop']}.")
+        elif not x.get("profitLevel") and plan.get("tp"):
+            api.envoyer("PUT", f"/positions/{x['dealId']}", {"stopLevel": x["stopLevel"], "profitLevel": plan["tp"],
+                                                             "guaranteedStop": bool(x.get("guaranteedStop"))})
+            lignes.append(f"Objectif absent : remis à {plan['tp']}.")
+    print("\n".join(lignes) or "Aucun ordre ni position or.")
 
 
 def cmd_stop(api, a):
@@ -189,7 +228,7 @@ def cmd_stop(api, a):
         sys.exit("Refusé : position sans stop trouvé.")
     if (not vente and a.niveau <= actuel) or (vente and a.niveau >= actuel):
         sys.exit(f"Refusé : on ne fait que resserrer le stop (actuel {actuel}, demandé {a.niveau}).")
-    corps = {"stopLevel": a.niveau}
+    corps = {"stopLevel": a.niveau, "guaranteedStop": bool(pos["position"].get("guaranteedStop"))}
     if pos["position"].get("profitLevel"):
         corps["profitLevel"] = pos["position"]["profitLevel"]
     print(json.dumps(api.envoyer("PUT", f"/positions/{a.deal}", corps), indent=1))
@@ -294,7 +333,7 @@ def envoyer_ntfy(sujet, texte):
 def main():
     p = argparse.ArgumentParser()
     sp = p.add_subparsers(dest="cmd", required=True)
-    sp.add_parser("etat"); sp.add_parser("signal")
+    sp.add_parser("etat"); sp.add_parser("signal"); sp.add_parser("verifier")
     o = sp.add_parser("ordre"); o.add_argument("--sens", choices=["ACHAT", "VENTE"], required=True)
     o.add_argument("--entree", type=float, required=True)
     o.add_argument("--stop", type=float, required=True); o.add_argument("--tp", type=float, required=True)
@@ -307,7 +346,7 @@ def main():
         return notifier(a.texte)
     api = Capital()
     {"etat": cmd_etat, "signal": cmd_signal, "ordre": cmd_ordre, "stop": cmd_stop,
-     "fermer": cmd_fermer, "annuler": cmd_annuler}[a.cmd](api, a)
+     "fermer": cmd_fermer, "annuler": cmd_annuler, "verifier": cmd_verifier}[a.cmd](api, a)
 
 
 if __name__ == "__main__":
