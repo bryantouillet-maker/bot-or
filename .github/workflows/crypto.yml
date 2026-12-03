@@ -46,7 +46,7 @@ jobs:
           while true; do
             git pull --rebase -q origin main || true
             python crypto.py || echo "Passage en erreur, on continue."
-            git add journal/crypto_etat.json rapports/crypto || true
+            git add journal/crypto_etat.json journal/trades_crypto.md rapports/crypto 2>/dev/null || git add journal/crypto_etat.json rapports/crypto || true
             git diff --cached --quiet || git commit -q -m "crypto $(date -u +%Y-%m-%dT%H:%MZ)"
             git pull --rebase -q origin main && git push -q origin HEAD:main || echo "Push refusé, réessai au prochain passage."
             # prochain passage à h+5 ou h+35

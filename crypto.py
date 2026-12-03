@@ -36,6 +36,7 @@ HEURE_PREMIERE_ENTREE = 6   # UTC, heure de la bougie d'entrée
 HEURE_DERNIERE_ENTREE = 18
 HEURE_FERMETURE = 21        # UTC : tout est fermé à ce passage et après
 ARRET_TOTAL = 0.80         # solde < 80 % du départ -> plus aucune entrée
+MAX_RETARD_ATR = 0.5       # prix déjà au-delà de l'entrée : entrée au marché si l'écart est < 0,5 ATR, sinon rien
 ETAT = Path(__file__).parent / "journal" / "crypto_etat.json"
 RAPPORTS = Path(__file__).parent / "rapports" / "crypto"
 journal = []
@@ -80,12 +81,32 @@ def envoyer_sur(api, methode, chemin, corps=None):
         note(f"- ÉCHEC {methode} {chemin} : {e}")
 
 
-def poser_ordre(api, epic, corps, entree, stop):
+def prix(api, epic):
+    s = api.get(f"/markets/{epic}")["snapshot"]
+    return s["bid"], s["offer"]
+
+
+def confirmer(api, epic, rep):
+    """Demande à Capital.com si l'ordre a vraiment été accepté (un 200 ne suffit pas toujours)."""
+    ref = (rep or {}).get("dealReference")
+    if not ref:
+        return True
+    try:
+        c = api.get(f"/confirms/{ref}")
+    except Exception as e:
+        note(f"- {epic} : confirmation illisible ({e}), à vérifier.")
+        return True
+    if str(c.get("dealStatus", "")).upper() == "REJECTED":
+        note(f"- {epic} : ordre REFUSÉ par Capital.com ({c.get('reason') or c.get('rejectReason') or c}).")
+        return False
+    return True
+
+
+def poser_ordre(api, epic, corps, entree, stop, chemin="/workingorders"):
     """Pose l'ordre (stop-loss inclus). Si Capital.com exige un stop garanti, réessaie avec un stop garanti
     au MÊME niveau, à condition qu'il respecte la distance minimale ; sinon, pas de trade. Ne plante jamais le passage."""
     try:
-        api.envoyer("POST", "/workingorders", corps)
-        return True
+        return confirmer(api, epic, api.envoyer("POST", chemin, corps))
     except SystemExit as e:
         if "guaranteed-stop-loss.required" not in str(e):
             note(f"- {epic} : ordre refusé ({e}).")
@@ -99,12 +120,74 @@ def poser_ordre(api, epic, corps, entree, stop):
              f"({distance_mini:.6g}) : pas de trade.")
         return False
     try:
-        api.envoyer("POST", "/workingorders", dict(corps, guaranteedStop=True))
-        note(f"- {epic} : ordre posé avec STOP GARANTI (exigé par Capital.com, une petite prime est payée s'il est touché).")
-        return True
+        ok = confirmer(api, epic, api.envoyer("POST", chemin, dict(corps, guaranteedStop=True)))
+        if ok:
+            note(f"- {epic} : posé avec STOP GARANTI (exigé par Capital.com, une petite prime est payée s'il est touché).")
+        return ok
     except SystemExit as e:
         note(f"- {epic} : ordre avec stop garanti refusé ({e}).")
         return False
+
+
+def decrire(positions, ordres):
+    """Écrit ce que Capital.com a VRAIMENT enregistré : stop, objectif, stop garanti."""
+    for p in positions:
+        x = p["position"]
+        note(f"  · position {p['market']['epic']} {x['direction']} {x.get('size')} à {x.get('level')} : "
+             f"stop {x.get('stopLevel')}, objectif {x.get('profitLevel') or 'AUCUN'}, "
+             f"garanti {'oui' if x.get('guaranteedStop') else 'non'}, résultat {x.get('upl', '?')}")
+    for o in ordres:
+        x = o["workingOrderData"]
+        note(f"  · ordre {x['epic']} {x['direction']} {x.get('orderSize') or x.get('size')} à {x.get('orderLevel') or x.get('level')} : "
+             f"stop {x.get('stopLevel')}, objectif {x.get('profitLevel') or 'AUCUN'}, "
+             f"garanti {'oui' if x.get('guaranteedStop') else 'non'}, expire {x.get('goodTillDate')}")
+
+
+TRADES = Path(__file__).parent / "journal" / "trades_crypto.md"
+NOMS = {"BTCUSD": "bitcoin", "ETHUSD": "ethereum", "SOLUSD": "solana", "XRPUSD": "xrp", "BNBUSD": "bnb",
+        "ADAUSD": "cardano", "DOGEUSD": "dogecoin", "LTCUSD": "litecoin"}
+
+
+def historique(api, etat, maintenant):
+    """Lit l'historique Capital.com : chaque trade terminé va dans journal/trades_crypto.md avec son résultat en €,
+    et la raison de sortie quand Capital.com la donne. Ne plante jamais le passage."""
+    debut = etat.get("historique_depuis")
+    debut = max(datetime.fromisoformat(debut) if debut else maintenant - timedelta(days=1), maintenant - timedelta(days=1))
+    f = lambda t: t.strftime("%Y-%m-%dT%H:%M:%S")
+    vus = etat.setdefault("vus", [])
+    resultats = []
+    try:
+        tr = api.get("/history/transactions", **{"from": f(debut), "to": f(maintenant)}).get("transactions", [])
+        act = api.get("/history/activity", **{"from": f(debut), "to": f(maintenant), "detailed": "true"}).get("activities", [])
+    except Exception as e:
+        note(f"- Historique Capital.com illisible ({e}).")
+        return
+    raisons = {}
+    for a in act:
+        acts = " ".join(x.get("actionType", "") for x in (a.get("details") or {}).get("actions", []))
+        if "CLOSED" in acts or "DELETED" in acts:
+            raisons[a.get("epic")] = f"{a.get('source', '?')} {acts}".strip()
+    if not TRADES.exists():
+        TRADES.write_text("# Journal des trades crypto (compte démo other)\n\n"
+                          "| Date (UTC) | Crypto | Opération | Montant | Raison (source Capital.com) |\n|---|---|---|---|---|\n",
+                          encoding="utf-8")
+    for t in tr:
+        ref = t.get("reference") or f"{t.get('dateUtc')}-{t.get('instrumentName')}-{t.get('size')}"
+        if ref in vus:
+            continue
+        vus.append(ref)
+        nom, montant = t.get("instrumentName", "?"), t.get("size", "?")
+        raison = next((v for k, v in raisons.items() if k and (k[:-3] in str(nom).upper().replace(" ", "")
+                                                                or NOMS.get(k, "?") in str(nom).lower())), "")
+        with TRADES.open("a", encoding="utf-8") as h:
+            h.write(f"| {t.get('dateUtc') or t.get('date')} | {nom} | {t.get('transactionType')} {t.get('note', '')} | "
+                    f"{montant} {t.get('currency', '')} | {raison} |\n")
+        if t.get("transactionType") == "TRADE":
+            resultats.append(f"{nom} : {montant} {t.get('currency', '€')} {('(' + raison + ')') if raison else ''}")
+    del vus[:-300]
+    etat["historique_depuis"] = maintenant.isoformat()
+    for r in resultats:
+        note(f"- Trade terminé : {r}")
 
 
 def taille(api, epic, entree, stop, solde, eurusd):
@@ -183,11 +266,24 @@ def main():
     positions = [p for p in api.get("/positions")["positions"]]
     ordres = api.get("/workingorders")["workingOrders"]
     epics_pris = {p["market"]["epic"] for p in positions} | {o["workingOrderData"]["epic"] for o in ordres}
+    decrire(positions, ordres)
     # oublie le suivi des cryptos qui n'ont plus ni position ni ordre (stop ou objectif touché)
     for epic in list(etat["suivi"]):
         if epic not in epics_pris:
             note(f"- {epic} : position ou ordre terminé (stop, objectif ou expiration).")
             etat["suivi"].pop(epic)
+    if not essai:
+        historique(api, etat, maintenant)
+    # un ordre en attente sans objectif : on le remet
+    for o in ordres:
+        x = o["workingOrderData"]
+        tp = (etat["suivi"].get(x["epic"]) or {}).get("objectif")
+        if tp and not x.get("profitLevel") and not essai:
+            note(f"- {x['epic']} : objectif absent sur l'ordre, remis à {tp}.")
+            envoyer_sur(api, "PUT", f"/workingorders/{x['dealId']}",
+                        {"level": x.get("orderLevel") or x.get("level"), "stopLevel": x.get("stopLevel"),
+                         "profitLevel": tp, "goodTillDate": x.get("goodTillDate"),
+                         "guaranteedStop": bool(x.get("guaranteedStop"))})
 
     # la nuit entière compte comme « soir » : si GitHub saute le passage de 21 h, le suivant ferme quand même
     soir = maintenant.hour >= HEURE_FERMETURE or maintenant.hour < HEURE_PREMIERE_ENTREE
@@ -206,6 +302,7 @@ def main():
         note(f"ARRÊT TOTAL : solde sous {ARRET_TOTAL:.0%} du départ. Aucune nouvelle entrée.")
     else:
         places = MAX_POS - len(epics_pris)
+        signaux = 0
         for nom, epic in CRYPTOS.items():
             if places <= 0:
                 break
@@ -221,28 +318,45 @@ def main():
             # deux passages par heure : une même bougie ne donne qu'un seul ordre
             if etat.setdefault("deja", {}).get(epic) == str(d.index[i]):
                 continue
+            signaux += 1
             sens, entree = s
             a = d.iloc[i].atr
             stop = entree - sens * K_STOP * a
+            libelle = "ACHAT" if sens == 1 else "VENTE"
+            if not essai:
+                etat.setdefault("deja", {})[epic] = str(d.index[i])
+            # le prix a-t-il déjà dépassé le niveau d'entrée ? (sinon Capital.com refuse l'ordre stop)
+            bid, ask = prix(api, epic)
+            actuel = ask if sens == 1 else bid
+            depasse = sens * (actuel - entree)
+            au_marche = depasse >= 0
+            if au_marche:
+                if depasse > MAX_RETARD_ATR * a:
+                    note(f"- {epic} : signal {libelle} trop tard, le prix ({actuel:.6g}) est déjà à {depasse / a:.2f} ATR "
+                         f"de l'entrée ({entree:.6g}) : pas de trade.")
+                    continue
+                entree = actuel
+                if sens * (entree - stop) <= 0:
+                    continue
             tp = entree + sens * OBJECTIF_R * abs(entree - stop)
             t, raison = taille(api, epic, entree, stop, solde, eurusd)
-            libelle = "ACHAT" if sens == 1 else "VENTE"
             if t is None:
                 note(f"- {epic} : signal {libelle} ignoré ({raison}).")
                 continue
-            note(f"- {epic} : ORDRE {libelle} stop {entree:.6g}, stop-loss {stop:.6g}, objectif {tp:.6g}, taille {t}.")
+            genre = "AU MARCHÉ" if au_marche else "stop"
+            note(f"- {epic} : ORDRE {libelle} {genre} {entree:.6g}, stop-loss {stop:.6g}, objectif {tp:.6g}, taille {t}.")
             if not essai:
                 corps = {"epic": epic, "direction": "BUY" if sens == 1 else "SELL", "size": t,
-                         "level": round(entree, 6), "type": "STOP",
-                         "stopLevel": round(stop, 6), "profitLevel": round(tp, 6),
-                         "goodTillDate": (maintenant + timedelta(minutes=55)).strftime("%Y-%m-%dT%H:%M:%S")}
-                etat.setdefault("deja", {})[epic] = str(d.index[i])
-                if not poser_ordre(api, epic, corps, entree, stop):
+                         "stopLevel": round(stop, 6), "profitLevel": round(tp, 6)}
+                if not au_marche:
+                    corps.update(level=round(entree, 6), type="STOP",
+                                 goodTillDate=(maintenant + timedelta(minutes=55)).strftime("%Y-%m-%dT%H:%M:%S"))
+                if not poser_ordre(api, epic, corps, entree, stop, "/positions" if au_marche else "/workingorders"):
                     continue
-                etat["suivi"][epic] = {"sens": sens, "risque_init": abs(entree - stop),
+                etat["suivi"][epic] = {"sens": sens, "risque_init": abs(entree - stop), "objectif": round(tp, 6),
                                        "ouvert_le": str(d.index[i] + pd.Timedelta(hours=1))}
             places -= 1
-        if places == MAX_POS - len(epics_pris):
+        if signaux == 0:
             note("- Aucun nouveau signal.")
 
     if not essai:
@@ -251,10 +365,26 @@ def main():
         f = RAPPORTS / f"{maintenant:%Y-%m-%d}.md"
         with f.open("a", encoding="utf-8") as h:
             h.write("\n".join(journal) + "\n\n")
-        actions = [l for l in journal if "ORDRE" in l or "objectif absent" in l or "fermeture" in l or "resserré" in l or "terminé" in l or "ARRÊT" in l]
+        mots = ("ORDRE", "objectif absent", "fermeture", "resserré", "terminé", "ARRÊT", "REFUSÉ", "refusé", "ÉCHEC",
+                "illisible", "trop tard")
+        actions = [l for l in journal if any(m in l for m in mots)]
         if actions:
-            notifier("\n".join(journal)[:4000], sujet=f"Bot crypto (démo Other) : {len(actions)} action(s)")
+            alerte = any(m in l for l in actions for m in ("REFUSÉ", "refusé", "ÉCHEC", "illisible"))
+            notifier("\n".join(actions)[:3500] + "\n\n" + "\n".join(l for l in journal if l.startswith("  ·"))[:500],
+                     sujet=f"Bot crypto (démo Other) : {len(actions)} action(s){' - PROBLÈME' if alerte else ''}")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BaseException as e:      # y compris sys.exit : un passage qui plante prévient Bryan
+        if isinstance(e, SystemExit) and not e.code:
+            raise
+        import traceback
+        texte = f"Le passage du bot crypto a planté : {type(e).__name__} {e}\n\n" + traceback.format_exc()[-2500:]
+        print(texte)
+        try:
+            notifier(texte, sujet="Bot crypto (démo Other) : ERREUR")
+        except Exception as e2:
+            print(f"Alerte impossible : {e2}")
+        sys.exit(1)
