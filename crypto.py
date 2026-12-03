@@ -7,6 +7,7 @@ Garde-fous codés en dur :
 - adresse DÉMO uniquement (BASE de bot.py) et compte « other » uniquement, vérifié avant toute action
 - chaque ordre part AVEC son stop-loss et son objectif ; un stop ne fait que se resserrer
 - 0,5 % de risque par trade, 3 positions maximum, arrêt total si le solde perd 20 % depuis le départ
+- limite du jour : plus aucune entrée si le solde perd 2 % depuis le premier passage du jour (UTC)
 - entrées de 6 h à 18 h UTC seulement ; à partir de 21 h UTC tout est fermé et annulé (pas de frais de nuit)
 Usage : python crypto.py            (un passage complet)
         python crypto.py --essai    (calcule et affiche, ne pose et ne modifie aucun ordre)
@@ -36,6 +37,7 @@ HEURE_PREMIERE_ENTREE = 6   # UTC, heure de la bougie d'entrée
 HEURE_DERNIERE_ENTREE = 18
 HEURE_FERMETURE = 21        # UTC : tout est fermé à ce passage et après
 ARRET_TOTAL = 0.80         # solde < 80 % du départ -> plus aucune entrée
+LIMITE_JOUR = 0.02         # -2 % depuis le premier passage du jour UTC -> plus aucune entrée ce jour-là
 MAX_RETARD_ATR = 0.5       # prix déjà au-delà de l'entrée : entrée au marché si l'écart est < 0,5 ATR, sinon rien
 ETAT = Path(__file__).parent / "journal" / "crypto_etat.json"
 RAPPORTS = Path(__file__).parent / "rapports" / "crypto"
@@ -295,9 +297,33 @@ def main():
                 envoyer_sur(api, "DELETE", f"/workingorders/{o['workingOrderData']['dealId']}")
                 etat["suivi"].pop(o["workingOrderData"]["epic"], None)
 
+    # limite de perte du jour : le solde de référence est celui du premier passage du jour UTC
+    # (la nuit tout est fermé, donc il ne contient pas de gain latent)
+    jour = etat.get("jour") or {}
+    if jour.get("date") != f"{maintenant:%Y-%m-%d}":
+        jour = {"date": f"{maintenant:%Y-%m-%d}", "solde_debut": solde, "arret_signale": False}
+        etat["jour"] = jour
+    perte_jour = (solde - jour["solde_debut"]) / jour["solde_debut"]
+    limite_jour = perte_jour <= -LIMITE_JOUR
+    if limite_jour and not soir:
+        if not jour["arret_signale"]:
+            note(f"ARRÊT DU JOUR : {perte_jour:+.1%} depuis ce matin ({jour['solde_debut']:.2f} -> {solde:.2f}). "
+                 f"Plus aucune entrée jusqu'à demain ; les positions ouvertes gardent leurs stops.")
+            if not essai:
+                jour["arret_signale"] = True
+        else:
+            note(f"- Limite du jour déjà atteinte ({perte_jour:+.1%}) : aucune nouvelle entrée.")
+        for o in ordres:
+            note(f"- {o['workingOrderData']['epic']} : ordre en attente annulé (limite du jour).")
+            if not essai:
+                envoyer_sur(api, "DELETE", f"/workingorders/{o['workingOrderData']['dealId']}")
+                etat["suivi"].pop(o["workingOrderData"]["epic"], None)
+
     heure_entree = (maintenant.hour) % 24   # la bougie d'entrée est celle qui commence maintenant
     if soir or not (HEURE_PREMIERE_ENTREE <= heure_entree <= HEURE_DERNIERE_ENTREE):
         note(f"- Hors des heures d'entrée ({HEURE_PREMIERE_ENTREE} h-{HEURE_DERNIERE_ENTREE} h UTC) : aucun nouvel ordre.")
+    elif limite_jour:
+        pass
     elif solde < etat["capital_depart"] * ARRET_TOTAL:
         note(f"ARRÊT TOTAL : solde sous {ARRET_TOTAL:.0%} du départ. Aucune nouvelle entrée.")
     else:

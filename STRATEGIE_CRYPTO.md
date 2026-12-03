@@ -24,6 +24,9 @@ Dogecoin (DOGEUSD), Litecoin (LTCUSD). Une crypto absente chez Capital.com est s
 ## Argent
 - Risque 0,5 % du solde par trade, 3 positions maximum en même temps.
 - Arrêt total des nouvelles entrées si le solde perd 20 % depuis le départ.
+- Limite du jour (ajoutée le 03/12 à la demande de Bryan) : si le solde perd 2 % depuis le premier passage du jour (UTC),
+  plus aucune entrée ce jour-là et les ordres en attente sont annulés ; les positions ouvertes gardent leurs stops.
+  Une notification « ARRÊT DU JOUR » est envoyée une fois. Le backtest ne l'incluait pas.
 
 ## Backtest day trading (8 cryptos, bougies 1 h, déc. 2024 → déc. 2026, écart estimé 0,15 % par trade)
 | Variante | 1re année | 2e année |
