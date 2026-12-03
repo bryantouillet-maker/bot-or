@@ -18,7 +18,8 @@ Dogecoin (DOGEUSD), Litecoin (LTCUSD). Une crypto absente chez Capital.com est s
 - Stop-loss : 2 ATR de l'entrée. Objectif : 3 fois le risque.
 - À +1R : stop au prix d'entrée, puis stop suiveur à 2 ATR de la clôture (il ne fait que se resserrer).
 - **À 21 h UTC (22 h à Paris l'hiver), tout est fermé et les ordres en attente annulés** : rien ne reste ouvert la nuit,
-  donc pas de frais de nuit.
+  donc pas de frais de nuit. Tout passage entre 21 h et 6 h UTC refait cette fermeture (si GitHub en saute un).
+- Le bot passe deux fois par heure (h+5 et h+35) car GitHub saute souvent des passages ; une même bougie ne donne qu'un seul ordre.
 
 ## Argent
 - Risque 0,5 % du solde par trade, 3 positions maximum en même temps.

@@ -2,7 +2,7 @@ name: Bot crypto (démo other)
 
 on:
   schedule:
-    - cron: "5 * * * *"   # 5 min après chaque clôture de bougie 1 h (UTC)
+    - cron: "5,35 * * * *"   # deux fois par heure : GitHub en saute souvent ; une bougie ne donne qu'un ordre
   workflow_dispatch: {}
 
 permissions:

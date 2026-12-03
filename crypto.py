@@ -180,7 +180,8 @@ def main():
             note(f"- {epic} : position ou ordre terminé (stop, objectif ou expiration).")
             etat["suivi"].pop(epic)
 
-    soir = maintenant.hour >= HEURE_FERMETURE
+    # la nuit entière compte comme « soir » : si GitHub saute le passage de 21 h, le suivant ferme quand même
+    soir = maintenant.hour >= HEURE_FERMETURE or maintenant.hour < HEURE_PREMIERE_ENTREE
     gerer_positions(api, etat, positions, essai, soir)
     if soir:
         for o in ordres:
@@ -208,6 +209,9 @@ def main():
             s = signal(STRATEGIE, d, i)
             if not s:
                 continue
+            # deux passages par heure : une même bougie ne donne qu'un seul ordre
+            if etat.setdefault("deja", {}).get(epic) == str(d.index[i]):
+                continue
             sens, entree = s
             a = d.iloc[i].atr
             stop = entree - sens * K_STOP * a
@@ -223,6 +227,7 @@ def main():
                          "level": round(entree, 6), "type": "STOP",
                          "stopLevel": round(stop, 6), "profitLevel": round(tp, 6),
                          "goodTillDate": (maintenant + timedelta(minutes=55)).strftime("%Y-%m-%dT%H:%M:%S")}
+                etat.setdefault("deja", {})[epic] = str(d.index[i])
                 if not poser_ordre(api, epic, corps, entree, stop):
                     continue
                 etat["suivi"][epic] = {"sens": sens, "risque_init": abs(entree - stop),
