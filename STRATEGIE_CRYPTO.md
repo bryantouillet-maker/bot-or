@@ -12,13 +12,17 @@ Dogecoin (DOGEUSD), Litecoin (LTCUSD). Une crypto absente chez Capital.com est s
 - Cassure : la clôture dépasse le plus haut des 20 dernières heures (achat) ou casse leur plus bas (vente).
 - Ordre stop au plus haut + 0,1 ATR (achat) ou au plus bas − 0,1 ATR (vente), valable 55 minutes,
   **stop-loss et objectif attachés à l'ordre avant l'entrée**.
-- Entrées seulement de 6 h à 18 h UTC (7 h-19 h à Paris l'hiver), quand le marché est le plus actif.
+- **H24 du lundi au vendredi** (demande de Bryan, 03/12) : entrées à toute heure du lundi 0 h UTC au vendredi 19 h UTC
+  (lundi 1 h - vendredi 20 h à Paris l'hiver). Rien le samedi ni le dimanche.
+  Backtest 2 ans, 8 cryptos, frais de nuit estimés à 0,06 % par nuit : 100 -> 212 (pire baisse 29 %),
+  contre 100 -> 146 (pire baisse 32 %) avec les anciens horaires 6 h-18 h et fermeture chaque soir.
 
 ## Sortie
 - Stop-loss : 2 ATR de l'entrée. Objectif : 3 fois le risque.
 - À +1R : stop au prix d'entrée, puis stop suiveur à 2 ATR de la clôture (il ne fait que se resserrer).
-- **À 21 h UTC (22 h à Paris l'hiver), tout est fermé et les ordres en attente annulés** : rien ne reste ouvert la nuit,
-  donc pas de frais de nuit. Tout passage entre 21 h et 6 h UTC refait cette fermeture (si GitHub en saute un).
+- En semaine, les positions peuvent rester ouvertes la nuit (Capital.com prend des frais de nuit).
+- **Le vendredi à 21 h UTC (22 h à Paris l'hiver), tout est fermé et les ordres en attente annulés** jusqu'au lundi.
+  Tout passage du week-end refait cette fermeture (si GitHub saute celui du vendredi).
 - Le bot passe deux fois par heure (h+5 et h+35) car GitHub saute souvent des passages ; une même bougie ne donne qu'un seul ordre.
 
 ## Argent
