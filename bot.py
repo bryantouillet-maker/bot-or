@@ -30,10 +30,27 @@ import requests
 from backtest import indicateurs, signal
 
 BASE = "https://demo-api-capital.backend-capital.com/api/v1"   # DÉMO UNIQUEMENT, ne pas changer
+# Marchés du compte « gold » (demande de Bryan, 04/12/2026 : or + cuivre + pétrole). Même stratégie (repli MM50).
+# Sens autorisés d'après le backtest 2004-2026 : l'or en achat ET vente ; cuivre et pétrole en ACHAT SEUL
+# (la vente y perdait le plus ; le pétrole reste négatif même en achat seul : la démo dira s'il faut le garder).
+MARCHES = {
+    "or": {"epic": "GOLD", "sens": ("ACHAT", "VENTE")},
+    "cuivre": {"epic": "COPPER", "sens": ("ACHAT",)},
+    "petrole": {"epic": "OIL_CRUDE", "sens": ("ACHAT",)},
+}
+MARCHE = "or"
 EPIC = "GOLD"
 RISQUE_PCT = 0.02
 RISQUE_MAX_EUR = 2.5
-PLAN_OR = Path(__file__).parent / "journal" / "plan_or.json"   # stop et objectif prévus du dernier ordre or
+JOURNAL = Path(__file__).parent / "journal"
+PLAN_OR = JOURNAL / "plan_or.json"   # stop et objectif prévus du dernier ordre (un fichier par marché)
+
+
+def choisir_marche(nom):
+    """Fixe le marché de toutes les commandes (or, cuivre, petrole)."""
+    global MARCHE, EPIC, PLAN_OR
+    MARCHE, EPIC = nom, MARCHES[nom]["epic"]
+    PLAN_OR = JOURNAL / ("plan_or.json" if nom == "or" else f"plan_{nom}.json")
 
 
 class Capital:
@@ -132,6 +149,11 @@ def cmd_signal(api, _):
                       stop_suiveur_atr=round(1.5 * r.atr, 2))
     else:
         sortie["signal"] = "AUCUN"
+    if sortie["signal"] != "AUCUN" and sortie["signal"] not in MARCHES[MARCHE]["sens"]:
+        sortie["signal_ignore"] = sortie["signal"]
+        sortie["signal"] = "AUCUN"
+        sortie["raison"] = f"{MARCHE} : seulement {', '.join(MARCHES[MARCHE]['sens'])} (règle de la stratégie)"
+    sortie = {"marche": MARCHE, "epic": EPIC, **sortie}
     print(json.dumps(sortie, indent=1))
 
 
@@ -161,27 +183,34 @@ def cmd_ordre(api, a):
         sys.exit("Refusé : en vente il faut objectif < entrée < stop.")
     if abs(a.tp - a.entree) < 3 * abs(a.entree - a.stop) * 0.99:
         sys.exit("Refusé : l'objectif doit valoir au moins 3 fois le risque.")
+    if a.sens not in MARCHES[MARCHE]["sens"]:
+        sys.exit(f"Refusé : {MARCHE} se trade seulement en {', '.join(MARCHES[MARCHE]['sens'])}.")
     if api.positions_or() or api.ordres_or():
-        sys.exit("Refusé : une position ou un ordre or existe déjà (1 à la fois).")
+        sys.exit(f"Refusé : une position ou un ordre {MARCHE} existe déjà (1 à la fois par marché).")
     taille, risque = taille_pour_risque(api, a.entree, a.stop)
     expire = (datetime.now(timezone.utc) + timedelta(hours=23)).strftime("%Y-%m-%dT%H:%M:%S")
+    # STOP GARANTI posé AVEC l'ordre, avant l'entrée (comme le préconise Capital.com), au niveau de stop de la stratégie.
+    # S'il est plus proche que la distance minimale d'un stop garanti, on ne l'élargit pas : pas de trade.
+    mini = api.get(f"/markets/{EPIC}")["dealingRules"].get("minGuaranteedStopDistance") or {}
+    dist_mini = mini.get("value", 0) * (a.entree / 100 if mini.get("unit") == "PERCENTAGE" else 1)
+    if abs(a.entree - a.stop) < dist_mini:
+        sys.exit(f"PAS DE TRADE : le stop de la stratégie ({abs(a.entree - a.stop):.2f}) est plus proche que la distance "
+                 f"minimale d'un stop garanti ({dist_mini:.2f}).")
     corps = {"epic": EPIC, "direction": "BUY" if a.sens == "ACHAT" else "SELL", "size": taille, "level": a.entree, "type": "STOP",
-             "stopLevel": a.stop, "profitLevel": a.tp, "goodTillDate": expire}
+             "stopLevel": a.stop, "profitLevel": a.tp, "goodTillDate": expire, "guaranteedStop": True}
     try:
         rep = api.envoyer("POST", "/workingorders", corps)
     except SystemExit as e:
-        if "guaranteed-stop-loss.required" not in str(e):
+        if "guarantee" not in str(e).lower():
             raise
-        mini = api.get(f"/markets/{EPIC}")["dealingRules"].get("minGuaranteedStopDistance") or {}
-        dist_mini = mini.get("value", 0) * (a.entree / 100 if mini.get("unit") == "PERCENTAGE" else 1)
-        if abs(a.entree - a.stop) < dist_mini:
-            sys.exit(f"PAS DE TRADE : stop garanti exigé et notre stop est plus proche que le minimum ({dist_mini:.2f}).")
-        corps["guaranteedStop"] = True       # même niveau de stop, garanti par Capital.com (petite prime si touché)
+        print(f"ATTENTION : Capital.com refuse le stop garanti sur {EPIC} ({e}). Ordre posé avec un stop normal au même niveau.")
+        corps["guaranteedStop"] = False
         rep = api.envoyer("POST", "/workingorders", corps)
     confirmation = api.get(f"/confirms/{rep['dealReference']}") if rep.get("dealReference") else {}
     if str(confirmation.get("dealStatus", "")).upper() == "REJECTED":
         sys.exit(f"ORDRE REFUSÉ par Capital.com : {confirmation}")
-    PLAN_OR.write_text(json.dumps({"stop": a.stop, "tp": a.tp, "sens": a.sens, "entree": a.entree}), encoding="utf-8")
+    PLAN_OR.write_text(json.dumps({"marche": MARCHE, "stop": a.stop, "tp": a.tp, "sens": a.sens, "entree": a.entree}),
+                       encoding="utf-8")
     print(json.dumps({"ordre_pose": corps, "risque_eur": round(risque, 2), "reponse": rep, "confirmation": confirmation}, indent=1))
     cmd_verifier(api, a)
 
@@ -215,7 +244,7 @@ def cmd_verifier(api, _):
             api.envoyer("PUT", f"/positions/{x['dealId']}", {"stopLevel": x["stopLevel"], "profitLevel": plan["tp"],
                                                              "guaranteedStop": bool(x.get("guaranteedStop"))})
             lignes.append(f"Objectif absent : remis à {plan['tp']}.")
-    print("\n".join(lignes) or "Aucun ordre ni position or.")
+    print(f"[{MARCHE}] " + ("\n".join(lignes) or f"Aucun ordre ni position {MARCHE}."))
 
 
 def cmd_stop(api, a):
@@ -232,6 +261,27 @@ def cmd_stop(api, a):
     if pos["position"].get("profitLevel"):
         corps["profitLevel"] = pos["position"]["profitLevel"]
     print(json.dumps(api.envoyer("PUT", f"/positions/{a.deal}", corps), indent=1))
+
+
+def cmd_frais(api, a):
+    """Frais réellement prélevés sur le compte ces N derniers jours (frais de nuit, primes de stop garanti...),
+    d'après l'historique des transactions Capital.com, totalisés par type et par marché."""
+    fin = datetime.now(timezone.utc)
+    debut = fin - timedelta(days=a.jours)
+    f = lambda t: t.strftime("%Y-%m-%dT%H:%M:%S")
+    tr = api.get("/history/transactions", **{"from": f(debut), "to": f(fin)}).get("transactions", [])
+    totaux = {}
+    for t in tr:
+        if t.get("transactionType") in ("TRADE", "DEPOSIT", "WITHDRAWAL"):
+            continue
+        cle = f"{t.get('transactionType')} {t.get('instrumentName', '')}".strip()
+        try:
+            totaux[cle] = totaux.get(cle, 0.0) + float(t.get("size", 0))
+        except (TypeError, ValueError):
+            pass
+    print(json.dumps({"compte": api.compte_nom, "jours": a.jours, "frais_par_type": {k: round(v, 2) for k, v in totaux.items()},
+                      "total": round(sum(totaux.values()), 2), "lignes_brutes": [t for t in tr if t.get("transactionType") != "TRADE"][:50]},
+                     indent=1, default=str))
 
 
 def cmd_fermer(api, a):
@@ -349,6 +399,7 @@ def envoyer_ntfy(sujet, texte):
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument("--marche", choices=list(MARCHES), default="or", help="or (défaut), cuivre ou petrole")
     sp = p.add_subparsers(dest="cmd", required=True)
     sp.add_parser("etat"); sp.add_parser("signal"); sp.add_parser("verifier")
     o = sp.add_parser("ordre"); o.add_argument("--sens", choices=["ACHAT", "VENTE"], required=True)
@@ -358,12 +409,14 @@ def main():
     f = sp.add_parser("fermer"); f.add_argument("--deal", required=True)
     c = sp.add_parser("annuler"); c.add_argument("--ordre", required=True)
     n = sp.add_parser("notifier"); n.add_argument("texte")
+    fr = sp.add_parser("frais"); fr.add_argument("--jours", type=int, default=7)
     a = p.parse_args()
+    choisir_marche(a.marche)
     if a.cmd == "notifier":
         return notifier(a.texte)
     api = Capital()
     {"etat": cmd_etat, "signal": cmd_signal, "ordre": cmd_ordre, "stop": cmd_stop,
-     "fermer": cmd_fermer, "annuler": cmd_annuler, "verifier": cmd_verifier}[a.cmd](api, a)
+     "fermer": cmd_fermer, "annuler": cmd_annuler, "verifier": cmd_verifier, "frais": cmd_frais}[a.cmd](api, a)
 
 
 if __name__ == "__main__":

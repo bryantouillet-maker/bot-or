@@ -61,7 +61,7 @@ jobs:
             while true; do
               if [ $(date -u +%u) -le 5 ]; then
                 python en_direct.py > /dev/null || echo "Suivi en direct en erreur."
-                git add EN_DIRECT.md journal/spreads.csv 2>/dev/null || git add EN_DIRECT.md || true
+                git add EN_DIRECT.md journal/spreads.csv journal/frais_nuit.csv journal/marches.json 2>/dev/null || git add EN_DIRECT.md || true
                 git diff --cached --quiet || git commit -q -m "en direct $(date -u +%H:%MZ)"
                 git pull --rebase -q origin main && git push -q origin HEAD:main || echo "Push du suivi refusé."
               fi

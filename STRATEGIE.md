@@ -1,5 +1,15 @@
 # Stratégie « Repli sur la MM50 » — or, swing, achat et vente
 
+> Mise à jour du 04/12/2026 (choix de Bryan) :
+> - **Cuivre (COPPER) et pétrole (OIL_CRUDE)** ajoutés sur le compte « gold », mêmes règles, **ACHAT SEUL**,
+>   1 position maximum par marché. Backtest 2004-2017 / 2018-2026 en achat seul : cuivre +0,9 / +1,6 %/an (pire baisse 8-9 %),
+>   pétrole WTI −1,3 / −0,6 %/an (pire baisse 10-15 %). Le pétrole perdait dans le backtest : il est gardé en démo pour voir.
+> - **Stop garanti** sur chaque ordre (or, cuivre, pétrole, cryptos), posé avec l'ordre avant l'entrée, au niveau de stop
+>   de la stratégie. S'il est plus proche que la distance minimale d'un stop garanti : pas de trade (on n'élargit jamais).
+>   Une prime est payée seulement si le stop est touché.
+> - Frais réels mesurés : taux de nuit officiels chaque jour (`journal/frais_nuit.csv`), écarts chaque heure
+>   (`journal/spreads.csv`), frais prélevés chaque semaine (`bot.py frais`, dans le BILAN).
+
 > Mise à jour du 02/12/2026 : Bryan ajoute la VENTE (parier sur la baisse) en tendance baissière, règles en miroir.
 > Backtest de la vente seule : 2004-2017 −0,5 %/an, 2018-2026 0,0 %/an (16 trades). Achat + vente : +0,5 %/an puis +1,6 %/an,
 > pire baisse 7 à 16 %. La vente n'a pas rapporté sur l'historique (l'or a surtout monté) ; la démo dira si elle vaut le coup.

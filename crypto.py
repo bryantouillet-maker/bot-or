@@ -116,14 +116,9 @@ def confirmer(api, epic, rep):
 
 
 def poser_ordre(api, epic, corps, entree, stop, chemin="/workingorders"):
-    """Pose l'ordre (stop-loss inclus). Si Capital.com exige un stop garanti, réessaie avec un stop garanti
-    au MÊME niveau, à condition qu'il respecte la distance minimale ; sinon, pas de trade. Ne plante jamais le passage."""
-    try:
-        return confirmer(api, epic, api.envoyer("POST", chemin, corps))
-    except SystemExit as e:
-        if "guaranteed-stop-loss.required" not in str(e):
-            note(f"- {epic} : ordre refusé ({e}).")
-            return False
+    """Pose l'ordre avec son STOP GARANTI dès le départ (avant l'entrée, comme le préconise Capital.com), au niveau
+    de stop de la stratégie, à condition qu'il respecte la distance minimale ; sinon, pas de trade.
+    Ne plante jamais le passage."""
     regles = api.get(f"/markets/{epic}")["dealingRules"]
     mini = (regles.get("minGuaranteedStopDistance") or {})
     distance = abs(entree - stop)
@@ -135,7 +130,7 @@ def poser_ordre(api, epic, corps, entree, stop, chemin="/workingorders"):
     try:
         ok = confirmer(api, epic, api.envoyer("POST", chemin, dict(corps, guaranteedStop=True)))
         if ok:
-            note(f"- {epic} : posé avec STOP GARANTI (exigé par Capital.com, une petite prime est payée s'il est touché).")
+            note(f"- {epic} : stop garanti posé avec l'ordre (une petite prime est payée s'il est touché).")
         return ok
     except SystemExit as e:
         note(f"- {epic} : ordre avec stop garanti refusé ({e}).")

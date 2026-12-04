@@ -7,6 +7,7 @@ LECTURE SEULE : ne pose, ne modifie et ne ferme aucun ordre. Reste sur le compte
 vers le compte or, pour ne jamais gêner une routine or en cours).
 """
 import csv
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -15,6 +16,8 @@ from bot import Capital
 ICI = Path(__file__).parent
 SORTIE = ICI / "EN_DIRECT.md"
 SPREADS = ICI / "journal" / "spreads.csv"
+FRAIS = ICI / "journal" / "frais_nuit.csv"
+MARCHES_JSON = ICI / "journal" / "marches.json"   # règles de chaque marché (taille mini, stop garanti, frais de nuit)
 MARCHES_SPREAD = ["BTCUSD", "ETHUSD", "SOLUSD", "XRPUSD", "BNBUSD", "ADAUSD", "DOGEUSD", "LTCUSD",
                   "GOLD", "SILVER", "OIL_CRUDE", "OIL_BRENT", "COPPER", "NATURALGAS", "COTTON"]
 
@@ -65,13 +68,30 @@ def main():
             w = csv.writer(f)
             if nouveau:
                 w.writerow(["date_utc", "marche", "vente", "achat", "ecart_pct"])
+            regles = {}
             for e in MARCHES_SPREAD:
                 try:
-                    s = api.get(f"/markets/{e}")["snapshot"]
+                    m = api.get(f"/markets/{e}")
+                    s = m["snapshot"]
                     w.writerow([f"{maintenant:%Y-%m-%d %H:%M}", e, s["bid"], s["offer"],
                                 round((s["offer"] - s["bid"]) / ((s["offer"] + s["bid"]) / 2) * 100, 4)])
+                    regles[e] = {"frais_nuit": (m.get("instrument") or {}).get("overnightFee"),
+                                 "stop_garanti_permis": (m.get("instrument") or {}).get("guaranteedStopAllowed"),
+                                 "regles": m.get("dealingRules"), "prix": (s["bid"] + s["offer"]) / 2}
                 except Exception as ex:
                     print(f"Écart non lu pour {e} : {ex}")
+        # frais de nuit officiels de chaque marché (taux achat / vente), une ligne par marché et par jour
+        if maintenant.hour == 12 or not FRAIS.exists():
+            nouveau = not FRAIS.exists()
+            with FRAIS.open("a", newline="", encoding="utf-8") as f:
+                w = csv.writer(f)
+                if nouveau:
+                    w.writerow(["date_utc", "marche", "taux_achat_pct", "taux_vente_pct", "heure_prelevement", "brut"])
+                for e, r in regles.items():
+                    fn = r["frais_nuit"] or {}
+                    w.writerow([f"{maintenant:%Y-%m-%d}", e, fn.get("longRate"), fn.get("shortRate"),
+                                fn.get("swapChargeTimestamp"), json.dumps(fn)])
+        MARCHES_JSON.write_text(json.dumps(regles, indent=1, default=str), encoding="utf-8")
     SORTIE.write_text("\n".join(lignes) + "\n", encoding="utf-8")
     print("\n".join(lignes))
 
