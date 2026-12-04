@@ -408,8 +408,10 @@ def main():
         actions = [l for l in journal if any(m in l for m in mots)]
         if actions:
             alerte = any(m in l for l in actions for m in ("REFUSÉ", "refusé", "ÉCHEC", "illisible"))
-            notifier("\n".join(actions)[:3500] + "\n\n" + "\n".join(l for l in journal if l.startswith("  ·"))[:500],
-                     sujet=f"Bot crypto (démo Other) : {len(actions)} action(s){' - PROBLÈME' if alerte else ''}")
+            cr = notifier("\n".join(actions)[:3500] + "\n\n" + "\n".join(l for l in journal if l.startswith("  ·"))[:500],
+                          sujet=f"Bot crypto (démo Other) : {len(actions)} action(s){' - PROBLÈME' if alerte else ''}")
+            with f.open("a", encoding="utf-8") as h:
+                h.write(f"Notification : {cr}\n\n")
 
 
 if __name__ == "__main__":

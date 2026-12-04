@@ -8,7 +8,7 @@ on:
     - cron: "5 * * * *"
   workflow_dispatch: {}
   push:
-    paths: [".github/workflows/crypto.yml", "crypto.py"]   # redémarre dès qu'on modifie le bot
+    paths: [".github/workflows/crypto.yml", "crypto.py", "en_direct.py"]   # redémarre dès qu'on modifie le bot
 
 permissions:
   contents: write
@@ -34,6 +34,7 @@ jobs:
           CAPITAL_IDENTIFIER: ${{ secrets.CAPITAL_IDENTIFIER }}
           CAPITAL_PASSWORD: ${{ secrets.CAPITAL_PASSWORD }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
           NOTIF_EMAIL: ${{ secrets.NOTIF_EMAIL }}
           GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
           GMAIL_MOT_DE_PASSE_APP: ${{ secrets.GMAIL_MOT_DE_PASSE_APP }}
@@ -55,5 +56,19 @@ jobs:
             elif [ $m -lt 35 ]; then attente=$(( (35-m)*60 - s ))
             else attente=$(( (65-m)*60 - s )); fi
             [ $(( $(date +%s) + attente )) -gt $fin ] && break
-            sleep $attente
+            # en attendant : suivi en direct toutes les 5 minutes (lecture seule, du lundi au vendredi)
+            prochain=$(( $(date +%s) + attente ))
+            while true; do
+              if [ $(date -u +%u) -le 5 ]; then
+                python en_direct.py > /dev/null || echo "Suivi en direct en erreur."
+                git add EN_DIRECT.md journal/spreads.csv 2>/dev/null || git add EN_DIRECT.md || true
+                git diff --cached --quiet || git commit -q -m "en direct $(date -u +%H:%MZ)"
+                git pull --rebase -q origin main && git push -q origin HEAD:main || echo "Push du suivi refusé."
+              fi
+              reste=$(( prochain - $(date +%s) ))
+              [ $reste -le 330 ] && break
+              sleep 300
+            done
+            reste=$(( prochain - $(date +%s) ))
+            [ $reste -gt 0 ] && sleep $reste
           done

@@ -30,6 +30,7 @@ jobs:
           ALERTE_MENTION: bryantouillet-maker
           NOTIF_EMAIL: ${{ secrets.NOTIF_EMAIL }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             python -c "from bot import envoyer_email; import sys; sys.exit(0 if envoyer_email('Bot or : test e-mail', 'Si tu lis ceci, les rapports et les trades t\'arrivent par e-mail.') else 1)"

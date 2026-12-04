@@ -308,26 +308,43 @@ def alerte_github(sujet, texte):
 
 
 def notifier(texte, sujet="Bot or"):
-    """Alerte : e-mail Gmail si possible, sinon e-mail via GitHub ; plus notification ntfy (appli téléphone)."""
-    if not envoyer_email(sujet, texte):
-        alerte_github(sujet, texte)
-    envoyer_ntfy(sujet, texte)
+    """Alerte : notification ntfy (appli téléphone) + e-mail (Gmail si possible, sinon via GitHub).
+    Renvoie un compte rendu court (« ntfy OK, GitHub OK ») pour l'écrire dans le rapport."""
+    ntfy = envoyer_ntfy(sujet, texte)
+    mail = "Gmail OK" if envoyer_email(sujet, texte) else ("GitHub OK" if alerte_github(sujet, texte) else "e-mail ÉCHEC")
+    return f"{ntfy}, {mail}"
 
 
 def envoyer_ntfy(sujet, texte):
-    """Notification sur l'appli ntfy du téléphone (canal NTFY_TOPIC)."""
+    """Notification sur l'appli ntfy du téléphone (canal NTFY_TOPIC).
+    Avec NTFY_TOKEN (jeton d'un compte ntfy.sh gratuit), les limites sont celles du compte et non de l'adresse IP
+    partagée des serveurs GitHub (cause des refus 429). Un refus 429 est réessayé une fois."""
+    import base64
+    import time
     topic = os.environ.get("NTFY_TOPIC")
     if not topic:
         print("Alerte ntfy non envoyée : NTFY_TOPIC manquant.")
-        return False
-    try:
-        r = requests.post(f"https://ntfy.sh/{topic}", data=texte[:3500].encode("utf-8"),
-                          headers={"Title": sujet.encode("ascii", "ignore").decode() or "Bot"}, timeout=30)
-        print("Alerte ntfy envoyée." if r.ok else f"Alerte ntfy non envoyée : {r.status_code} {r.text[:200]}")
-        return r.ok
-    except Exception as e:
-        print(f"Alerte ntfy non envoyée : {e}")
-        return False
+        return "ntfy ÉCHEC (canal manquant)"
+    titre = "=?UTF-8?B?" + base64.b64encode(sujet.encode("utf-8")).decode() + "?="   # garde les accents
+    h = {"Title": titre, "Tags": "chart_with_upwards_trend"}
+    if any(m in sujet for m in ("PROBLÈME", "ERREUR")):
+        h.update({"Priority": "high", "Tags": "warning"})
+    if os.environ.get("NTFY_TOKEN"):
+        h["Authorization"] = f"Bearer {os.environ['NTFY_TOKEN']}"
+    for essai in (1, 2):
+        try:
+            r = requests.post(f"https://ntfy.sh/{topic}", data=texte[:3500].encode("utf-8"), headers=h, timeout=30)
+        except Exception as e:
+            print(f"Alerte ntfy non envoyée : {e}")
+            return "ntfy ÉCHEC (réseau)"
+        if r.ok:
+            print("Alerte ntfy envoyée.")
+            return "ntfy OK"
+        if r.status_code == 429 and essai == 1:
+            time.sleep(min(int(r.headers.get("Retry-After", "20") or 20), 60))
+            continue
+        print(f"Alerte ntfy non envoyée : {r.status_code} {r.text[:200]}")
+        return f"ntfy ÉCHEC ({r.status_code})"
 
 
 def main():
