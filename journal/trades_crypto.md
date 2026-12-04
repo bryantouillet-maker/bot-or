@@ -3,3 +3,6 @@
 | Date (UTC) | Crypto | Opération | Montant | Raison (source Capital.com) |
 |---|---|---|---|---|
 | 2026-12-03 ~13:50 | Solana / USD | vente fermée | -5.00 EUR | stop-loss touché (ajouté à la main : ligne perdue par l'ancienne boucle) |
+| 2026-12-04T21:05:04.217 | SOLUSD | TRADE Trade closed | 6.16 EUR |  |
+| 2026-12-04T21:05:03.862 | XRPUSD | TRADE Trade closed | 5.42 EUR |  |
+| 2026-12-04T21:05:03.505 | ADAUSD | TRADE Trade closed | -0.94 EUR |  |
