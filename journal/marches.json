@@ -1,0 +1,590 @@
+{
+ "BTCUSD": {
+  "frais_nuit": {
+   "longRate": -0.0616438,
+   "shortRate": 0.0136986,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 0.05
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 0.0001
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 50
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 0.0001
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.5
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.01
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 51084.8
+ },
+ "ETHUSD": {
+  "frais_nuit": {
+   "longRate": -0.0616438,
+   "shortRate": 0.0136986,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 0.01
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 0.001
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 1000
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 0.001
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.5
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.01
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 1555.655
+ },
+ "SOLUSD": {
+  "frais_nuit": {
+   "longRate": -0.0616438,
+   "shortRate": 0.0136986,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 0.0001
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 0.1
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 6100
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 0.1
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 2
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.01
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 64.16749999999999
+ },
+ "XRPUSD": {
+  "frais_nuit": {
+   "longRate": -0.0616438,
+   "shortRate": 0.0136986,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 1e-05
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 1
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 1450055
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 1
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.5
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.01
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 0.80116
+ },
+ "BNBUSD": {
+  "frais_nuit": {
+   "longRate": -0.0616438,
+   "shortRate": 0.0136986,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 0.01
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 0.01
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 160
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 0.01
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 75
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.01
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 497.815
+ },
+ "ADAUSD": {
+  "frais_nuit": {
+   "longRate": -0.0616438,
+   "shortRate": 0.0136986,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 1e-06
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 10
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 1308440
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 1
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 2
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.01
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 0.1365075
+ },
+ "DOGEUSD": {
+  "frais_nuit": {
+   "longRate": -0.0616438,
+   "shortRate": 0.0136986,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 1e-07
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 10
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 5914750
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 1
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 2
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.01
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 0.05466075
+ },
+ "LTCUSD": {
+  "frais_nuit": {
+   "longRate": -0.0616438,
+   "shortRate": 0.0136986,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 0.01
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 0.1
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 10280
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 0.1
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.5
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.01
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 38.644999999999996
+ },
+ "GOLD": {
+  "frais_nuit": {
+   "longRate": -0.0152441,
+   "shortRate": 0.0070241,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 0.01
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 0.01
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 50000
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 0.01
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.25
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.001
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 3739.48
+ },
+ "SILVER": {
+  "frais_nuit": {
+   "longRate": -0.0136093,
+   "shortRate": 0.0053893,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 0.001
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 1
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 100000
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 0.1
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 1
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.01
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 45.542
+ },
+ "OIL_CRUDE": {
+  "frais_nuit": {
+   "longRate": -0.01096,
+   "shortRate": -0.01096,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 0.001
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 1
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 125000
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 0.1
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 1.5
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.01
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 81.644
+ },
+ "OIL_BRENT": {
+  "frais_nuit": {
+   "longRate": -0.01096,
+   "shortRate": -0.01096,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 0.001
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 1
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 125000
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 0.1
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 1.5
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.01
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 90.126
+ },
+ "COPPER": {
+  "frais_nuit": {
+   "longRate": -0.01096,
+   "shortRate": -0.01096,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 1e-05
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 10
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 400000
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 1
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 1.5
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.01
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 5.641795
+ },
+ "NATURALGAS": {
+  "frais_nuit": {
+   "longRate": -0.01096,
+   "shortRate": -0.01096,
+   "swapChargeTimestamp": 1796421600000,
+   "swapChargeInterval": 1440
+  },
+  "stop_garanti_permis": true,
+  "regles": {
+   "minStepDistance": {
+    "unit": "POINTS",
+    "value": 0.0001
+   },
+   "minDealSize": {
+    "unit": "POINTS",
+    "value": 10
+   },
+   "maxDealSize": {
+    "unit": "POINTS",
+    "value": 2000000
+   },
+   "minSizeIncrement": {
+    "unit": "POINTS",
+    "value": 0.1
+   },
+   "minGuaranteedStopDistance": {
+    "unit": "PERCENTAGE",
+    "value": 3
+   },
+   "minStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 0.1
+   },
+   "maxStopOrProfitDistance": {
+    "unit": "PERCENTAGE",
+    "value": 100
+   },
+   "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
+   "trailingStopsPreference": "NOT_AVAILABLE"
+  },
+  "prix": 3.3689
+ }
+}
