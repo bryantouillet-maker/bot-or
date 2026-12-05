@@ -2,7 +2,7 @@
 
 - Phase : DÉMO (Capital.com démo)
 - Capital de départ de référence : 100 €  (arrêt total si le solde passe sous 90 €)
-- Solde au dernier bilan : 100 €
+- Solde au dernier bilan : 100 € (démo : 1 000 €, 05/12/2026)
 - Pertes d'affilée : 0
 - Perte du mois en cours : 0 €
 - Pauses actives : aucune
