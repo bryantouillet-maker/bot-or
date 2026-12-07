@@ -6,3 +6,4 @@
 | 2026-12-04T21:05:04.217 | SOLUSD | TRADE Trade closed | 6.16 EUR |  |
 | 2026-12-04T21:05:03.862 | XRPUSD | TRADE Trade closed | 5.42 EUR |  |
 | 2026-12-04T21:05:03.505 | ADAUSD | TRADE Trade closed | -0.94 EUR |  |
+| 2026-12-07T22:02:40.068 | SOLUSD | SWAP Overnight fee | 0.02 EUR |  |
