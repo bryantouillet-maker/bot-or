@@ -1,18 +1,18 @@
 # Suivi en direct des bots (démo)
 
-Mis à jour le 08/12/2026 à 12:05 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
+Mis à jour le 08/12/2026 à 12:10 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
 
 ## Comptes
 
 | Compte | Solde | Gain latent | Disponible |
 |---|---|---|---|
 | Gold | 1 000.00 EUR | 0.00 | 1 000.00 |
-| Other | 992.23 EUR | -1.27 | 919.28 |
+| Other | 991.83 EUR | -1.67 | 918.69 |
 
 ## Positions crypto (compte Other)
 
 | Crypto | Sens | Entrée | Prix actuel | Gain (€) | Stop | Objectif |
 |---|---|---|---|---|---|---|
-| Solana/USD | vente | 59.7128 | 60.2427 | **-1.27** | 61.74519 (+2.49%) | 53.635631 (-10.97%) |
+| Solana/USD | vente | 59.7128 | 60.3981 | **-1.64** | 61.74519 (+2.23%) | 53.635631 (-11.20%) |
 
 La position or éventuelle se voit dans la ligne « Gold » (gain latent) ; son détail est dans les rapports or.
