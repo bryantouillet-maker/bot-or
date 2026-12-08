@@ -1,20 +1,19 @@
 # Suivi en direct des bots (démo)
 
-Mis à jour le 08/12/2026 à 08:50 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
+Mis à jour le 08/12/2026 à 08:55 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
 
 ## Comptes
 
 | Compte | Solde | Gain latent | Disponible |
 |---|---|---|---|
 | Gold | 1 000.00 EUR | 0.00 | 1 000.00 |
-| Other | 997.67 EUR | -7.28 | 734.57 |
+| Other | 995.41 EUR | -3.57 | 828.29 |
 
 ## Positions crypto (compte Other)
 
 | Crypto | Sens | Entrée | Prix actuel | Gain (€) | Stop | Objectif |
 |---|---|---|---|---|---|---|
-| DogeCoin/USD | vente | 0.0480446 | 0.0491996 | **-4.48** | 0.049343 (+0.29%) | 0.044146 (-10.27%) |
-| Ethereum/USD | vente | 1426.43 | 1444.53 | **-2.35** | 1465.096571 (+1.42%) | 1310.479429 (-9.28%) |
-| Solana/USD | vente | 59.7128 | 59.8994 | **-0.45** | 61.74519 (+3.08%) | 53.635631 (-10.46%) |
+| Ethereum/USD | vente | 1426.43 | 1447.73 | **-2.77** | 1465.096571 (+1.20%) | 1310.479429 (-9.48%) |
+| Solana/USD | vente | 59.7128 | 60.0397 | **-0.78** | 61.74519 (+2.84%) | 53.635631 (-10.67%) |
 
 La position or éventuelle se voit dans la ligne « Gold » (gain latent) ; son détail est dans les rapports or.
