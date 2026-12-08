@@ -45,10 +45,10 @@
   "146574778984250",
   "146574778984249"
  ],
- "historique_depuis": "2026-12-08T17:35:02.850418+00:00",
+ "historique_depuis": "2026-12-08T18:05:02.854435+00:00",
  "jour": {
   "date": "2026-12-08",
   "solde_debut": 1006.19,
-  "arret_signale": false
+  "arret_signale": true
  }
 }
