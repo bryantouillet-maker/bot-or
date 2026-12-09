@@ -3,7 +3,7 @@
   "frais_nuit": {
    "longRate": -0.0616438,
    "shortRate": 0.0136986,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -39,13 +39,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 47278.05
+  "prix": 47313.65
  },
  "ETHUSD": {
   "frais_nuit": {
    "longRate": -0.0616438,
    "shortRate": 0.0136986,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -81,13 +81,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 1427.755
+  "prix": 1426.765
  },
  "SOLUSD": {
   "frais_nuit": {
    "longRate": -0.0616438,
    "shortRate": 0.0136986,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -123,13 +123,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 59.61
+  "prix": 59.792500000000004
  },
  "XRPUSD": {
   "frais_nuit": {
    "longRate": -0.0616438,
    "shortRate": 0.0136986,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -165,13 +165,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 0.78826
+  "prix": 0.78844
  },
  "BNBUSD": {
   "frais_nuit": {
    "longRate": -0.0616438,
    "shortRate": 0.0136986,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -207,13 +207,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 446.015
+  "prix": 446.225
  },
  "ADAUSD": {
   "frais_nuit": {
    "longRate": -0.0616438,
    "shortRate": 0.0136986,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -249,13 +249,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 0.1274215
+  "prix": 0.1279095
  },
  "DOGEUSD": {
   "frais_nuit": {
    "longRate": -0.0616438,
    "shortRate": 0.0136986,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -291,13 +291,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 0.0485086
+  "prix": 0.0485156
  },
  "LTCUSD": {
   "frais_nuit": {
    "longRate": -0.0616438,
    "shortRate": 0.0136986,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -333,13 +333,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 34.894999999999996
+  "prix": 34.92
  },
  "GOLD": {
   "frais_nuit": {
    "longRate": -0.0154796,
    "shortRate": 0.0072596,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -375,13 +375,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 3753.315
+  "prix": 3764.635
  },
  "SILVER": {
   "frais_nuit": {
    "longRate": -0.0134865,
    "shortRate": 0.0052665,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -417,13 +417,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 44.854
+  "prix": 45.088
  },
  "OIL_CRUDE": {
   "frais_nuit": {
    "longRate": -0.01096,
    "shortRate": -0.01096,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -459,13 +459,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 81.53800000000001
+  "prix": 81.578
  },
  "OIL_BRENT": {
   "frais_nuit": {
    "longRate": -0.01096,
    "shortRate": -0.01096,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -501,13 +501,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 89.926
+  "prix": 89.79599999999999
  },
  "COPPER": {
   "frais_nuit": {
    "longRate": -0.01096,
    "shortRate": -0.01096,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -543,13 +543,13 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 5.5655
+  "prix": 5.5785
  },
  "NATURALGAS": {
   "frais_nuit": {
    "longRate": -0.01096,
    "shortRate": -0.01096,
-   "swapChargeTimestamp": 1796767200000,
+   "swapChargeTimestamp": 1796853600000,
    "swapChargeInterval": 1440
   },
   "stop_garanti_permis": true,
@@ -585,6 +585,6 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 3.3298
+  "prix": 3.3323
  }
 }
