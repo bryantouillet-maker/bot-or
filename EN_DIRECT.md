@@ -1,6 +1,6 @@
 # Suivi en direct des bots (démo)
 
-Mis à jour le 09/12/2026 à 17:15 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
+Mis à jour le 09/12/2026 à 17:20 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
 
 ## Comptes
 
