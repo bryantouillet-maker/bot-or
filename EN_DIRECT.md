@@ -1,19 +1,19 @@
 # Suivi en direct des bots (démo)
 
-Mis à jour le 09/12/2026 à 06:40 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
+Mis à jour le 09/12/2026 à 06:45 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
 
 ## Comptes
 
 | Compte | Solde | Gain latent | Disponible |
 |---|---|---|---|
 | Gold | 1 000.00 EUR | 0.00 | 1 000.00 |
-| Other | 984.42 EUR | 1.79 | 797.14 |
+| Other | 984.90 EUR | 2.27 | 797.83 |
 
 ## Positions crypto (compte Other)
 
 | Crypto | Sens | Entrée | Prix actuel | Gain (€) | Stop | Objectif |
 |---|---|---|---|---|---|---|
-| Litecoin/USD | vente | 34.8 | 34.57 | **1.53** | 35.532429 (+2.78%) | 32.602714 (-5.69%) |
-| Solana/USD | vente | 59.7128 | 59.6036 | **0.26** | 61.74519 (+3.59%) | 53.635631 (-10.01%) |
+| Litecoin/USD | vente | 34.8 | 34.54 | **1.72** | 35.532429 (+2.87%) | 32.602714 (-5.61%) |
+| Solana/USD | vente | 59.7128 | 59.4833 | **0.55** | 61.74519 (+3.80%) | 53.635631 (-9.83%) |
 
 La position or éventuelle se voit dans la ligne « Gold » (gain latent) ; son détail est dans les rapports or.
