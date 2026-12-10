@@ -39,7 +39,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 48199.7
+  "prix": 48118.65
  },
  "ETHUSD": {
   "frais_nuit": {
@@ -81,7 +81,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 1473.435
+  "prix": 1469.765
  },
  "SOLUSD": {
   "frais_nuit": {
@@ -123,7 +123,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 59.9525
+  "prix": 60.18005
  },
  "XRPUSD": {
   "frais_nuit": {
@@ -165,7 +165,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 0.79968
+  "prix": 0.805855
  },
  "BNBUSD": {
   "frais_nuit": {
@@ -207,7 +207,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 447.83
+  "prix": 448.495
  },
  "ADAUSD": {
   "frais_nuit": {
@@ -249,7 +249,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 0.1289895
+  "prix": 0.129191
  },
  "DOGEUSD": {
   "frais_nuit": {
@@ -291,7 +291,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 0.048307100000000006
+  "prix": 0.048433000000000004
  },
  "LTCUSD": {
   "frais_nuit": {
@@ -333,7 +333,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 35.519999999999996
+  "prix": 35.705
  },
  "GOLD": {
   "frais_nuit": {
@@ -362,7 +362,7 @@
    },
    "minGuaranteedStopDistance": {
     "unit": "PERCENTAGE",
-    "value": 0.125
+    "value": 5
    },
    "minStopOrProfitDistance": {
     "unit": "PERCENTAGE",
@@ -375,7 +375,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 3776.59
+  "prix": 3781.43
  },
  "SILVER": {
   "frais_nuit": {
@@ -404,7 +404,7 @@
    },
    "minGuaranteedStopDistance": {
     "unit": "PERCENTAGE",
-    "value": 0.8
+    "value": 5
    },
    "minStopOrProfitDistance": {
     "unit": "PERCENTAGE",
@@ -417,7 +417,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 45.558
+  "prix": 45.428
  },
  "OIL_CRUDE": {
   "frais_nuit": {
@@ -459,7 +459,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 81.839
+  "prix": 81.884
  },
  "OIL_BRENT": {
   "frais_nuit": {
@@ -501,7 +501,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 89.464
+  "prix": 89.494
  },
  "COPPER": {
   "frais_nuit": {
@@ -543,7 +543,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 5.641475
+  "prix": 5.618475
  },
  "NATURALGAS": {
   "frais_nuit": {
@@ -585,6 +585,6 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 3.525
+  "prix": 3.557
  }
 }
