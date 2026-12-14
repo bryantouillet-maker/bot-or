@@ -33,3 +33,4 @@
 | 2026-12-14T22:02:04.899 | XRPUSD | SWAP Overnight fee | 0.04 EUR |  |
 | 2026-12-14T22:01:48.038 | BTCUSD | SWAP Overnight fee | 0.04 EUR |  |
 | 2026-12-14T22:00:36.749 | ETHUSD | SWAP Overnight fee | 0.03 EUR |  |
+| 2026-12-14T22:48:07.880 | ETHUSD | TRADE Trade closed | 14.59 EUR |  |
