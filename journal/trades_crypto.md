@@ -30,3 +30,6 @@
 | 2026-12-14T02:22:28.337 | BTCUSD | TRADE Trade closed | -4.9 EUR |  |
 | 2026-12-14T02:20:27.788 | ETHUSD | TRADE_COMMISSION_GSL GSL fee | -0.84 EUR |  |
 | 2026-12-14T02:20:27.770 | ETHUSD | TRADE Trade closed | -4.92 EUR |  |
+| 2026-12-14T22:02:04.899 | XRPUSD | SWAP Overnight fee | 0.04 EUR |  |
+| 2026-12-14T22:01:48.038 | BTCUSD | SWAP Overnight fee | 0.04 EUR |  |
+| 2026-12-14T22:00:36.749 | ETHUSD | SWAP Overnight fee | 0.03 EUR |  |
