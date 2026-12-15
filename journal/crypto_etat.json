@@ -14,12 +14,6 @@
    "objectif": 0.73153,
    "ouvert_le": "2026-12-14 09:00:00",
    "entree": 0.7737
-  },
-  "ETHUSD": {
-   "sens": -1,
-   "risque_init": 35.75,
-   "objectif": 1256.4875,
-   "ouvert_le": "2026-12-14 23:00:00"
   }
  },
  "deja": {
@@ -67,10 +61,10 @@
   "147158861011252",
   "147161850523537"
  ],
- "historique_depuis": "2026-12-14T23:35:02.963170+00:00",
+ "historique_depuis": "2026-12-15T00:05:02.191368+00:00",
  "jour": {
-  "date": "2026-12-14",
-  "solde_debut": 985.42,
+  "date": "2026-12-15",
+  "solde_debut": 1004.65,
   "arret_signale": false
  }
 }
