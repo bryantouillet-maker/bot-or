@@ -1,18 +1,18 @@
 # Suivi en direct des bots (démo)
 
-Mis à jour le 16/12/2026 à 00:05 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
+Mis à jour le 16/12/2026 à 00:10 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
 
 ## Comptes
 
 | Compte | Solde | Gain latent | Disponible |
 |---|---|---|---|
 | Gold | 999.53 EUR | 0.00 | 999.53 |
-| Other | 1 000.01 EUR | 0.00 | 900.57 |
+| Other | 999.20 EUR | -0.81 | 899.37 |
 
 ## Positions crypto (compte Other)
 
-Aucune position ouverte.
-
-Ordres en attente : DOGEUSD SELL à 0.043857
+| Crypto | Sens | Entrée | Prix actuel | Gain (€) | Stop | Objectif |
+|---|---|---|---|---|---|---|
+| DogeCoin/USD | vente | 0.0438558 | 0.0440331 | **-0.80** | 0.04497 (+2.13%) | 0.040516 (-7.99%) |
 
 La position or éventuelle se voit dans la ligne « Gold » (gain latent) ; son détail est dans les rapports or.
