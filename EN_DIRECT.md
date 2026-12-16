@@ -1,13 +1,13 @@
 # Suivi en direct des bots (démo)
 
-Mis à jour le 16/12/2026 à 09:40 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
+Mis à jour le 16/12/2026 à 09:45 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
 
 ## Comptes
 
 | Compte | Solde | Gain latent | Disponible |
 |---|---|---|---|
 | Gold | 999.53 EUR | 0.00 | 999.53 |
-| Other | 993.91 EUR | -0.10 | 925.74 |
+| Other | 993.88 EUR | -0.13 | 925.72 |
 
 ## Positions crypto (compte Other)
 
