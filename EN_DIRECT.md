@@ -1,18 +1,18 @@
 # Suivi en direct des bots (démo)
 
-Mis à jour le 16/12/2026 à 12:30 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
+Mis à jour le 16/12/2026 à 12:35 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
 
 ## Comptes
 
 | Compte | Solde | Gain latent | Disponible |
 |---|---|---|---|
 | Gold | 999.53 EUR | 0.00 | 999.53 |
-| Other | 991.65 EUR | -2.36 | 924.47 |
+| Other | 991.85 EUR | -2.16 | 924.60 |
 
 ## Positions crypto (compte Other)
 
 | Crypto | Sens | Entrée | Prix actuel | Gain (€) | Stop | Objectif |
 |---|---|---|---|---|---|---|
-| Litecoin/USD | achat | 41.58 | 40.86 | **-2.36** | 40.062679 (-1.95%) | 46.131964 (+12.90%) |
+| Litecoin/USD | achat | 41.58 | 40.92 | **-2.16** | 40.062679 (-2.10%) | 46.131964 (+12.74%) |
 
 La position or éventuelle se voit dans la ligne « Gold » (gain latent) ; son détail est dans les rapports or.
