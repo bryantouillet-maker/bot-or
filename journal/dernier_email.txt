@@ -1,4 +1,4 @@
-2026-12-16T22:35Z
-E-mail non envoyé : port 465, étape identification Gmail : SMTPServerDisconnected Connection unexpectedly closed | port 587, étape identification Gmail : SMTPServerDisconnected Connection unexpectedly closed
+2026-12-17T22:34Z
+E-mail non envoyé : port 465, étape identification Gmail : SMTPServerDisconnected Connection unexpectedly closed | port 587, étape identification Gmail : SMTPServerDisconnected Connection unexpectedly closed: [Errno 32] Broken pipe
 Alerte GitHub envoyée (e-mail de GitHub).
 Alerte ntfy envoyée.
