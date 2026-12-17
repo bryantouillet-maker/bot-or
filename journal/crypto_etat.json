@@ -71,10 +71,10 @@
   "147342059795624",
   "147342059795623"
  ],
- "historique_depuis": "2026-12-16T23:35:02.629808+00:00",
+ "historique_depuis": "2026-12-17T00:05:02.719995+00:00",
  "jour": {
-  "date": "2026-12-16",
-  "solde_debut": 1000.01,
-  "arret_signale": true
+  "date": "2026-12-17",
+  "solde_debut": 973.52,
+  "arret_signale": false
  }
 }
