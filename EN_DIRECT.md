@@ -1,18 +1,18 @@
 # Suivi en direct des bots (démo)
 
-Mis à jour le 18/12/2026 à 18:00 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
+Mis à jour le 18/12/2026 à 18:05 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
 
 ## Comptes
 
 | Compte | Solde | Gain latent | Disponible |
 |---|---|---|---|
 | Gold | 999.53 EUR | 0.00 | 999.53 |
-| Other | 966.41 EUR | -0.40 | 872.94 |
+| Other | 966.70 EUR | -0.11 | 873.09 |
 
 ## Positions crypto (compte Other)
 
 | Crypto | Sens | Entrée | Prix actuel | Gain (€) | Stop | Objectif |
 |---|---|---|---|---|---|---|
-| Ethereum/USD | achat | 1498.17 | 1494.99 | **-0.40** | 1459.329357 (-2.39%) | 1613.963643 (+7.96%) |
+| Ethereum/USD | achat | 1498.17 | 1497.02 | **-0.14** | 1459.329357 (-2.52%) | 1613.963643 (+7.81%) |
 
 La position or éventuelle se voit dans la ligne « Gold » (gain latent) ; son détail est dans les rapports or.
