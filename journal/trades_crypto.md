@@ -63,3 +63,6 @@
 | 2026-12-22T09:15:22.230 | XRPUSD | TRADE Trade closed | -4.78 EUR |  |
 | 2026-12-22T15:20:04.986 | LTCUSD | TRADE_COMMISSION_GSL GSL fee | -0.56 EUR |  |
 | 2026-12-22T15:20:04.951 | LTCUSD | TRADE Trade closed | -4.8 EUR |  |
+| 2026-12-22T22:02:20.200 | LTCUSD | SWAP Overnight fee | -0.11 EUR |  |
+| 2026-12-22T22:01:24.376 | ETHUSD | SWAP Overnight fee | -0.12 EUR |  |
+| 2026-12-22T22:01:19.783 | DOGEUSD | SWAP Overnight fee | -0.1 EUR |  |
