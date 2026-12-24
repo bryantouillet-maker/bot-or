@@ -1,20 +1,20 @@
 # Suivi en direct des bots (démo)
 
-Mis à jour le 24/12/2026 à 08:55 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
+Mis à jour le 24/12/2026 à 09:00 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
 
 ## Comptes
 
 | Compte | Solde | Gain latent | Disponible |
 |---|---|---|---|
 | Gold | 999.53 EUR | 0.00 | 999.53 |
-| Other | 943.99 EUR | 5.42 | 438.57 |
+| Other | 944.66 EUR | 6.09 | 438.93 |
 
 ## Positions crypto (compte Other)
 
 | Crypto | Sens | Entrée | Prix actuel | Gain (€) | Stop | Objectif |
 |---|---|---|---|---|---|---|
-| Ripple/USD | achat | 0.78414 | 0.78742 | **1.35** | 0.772543 (-1.89%) | 0.818172 (+3.91%) |
-| Ethereum/USD | achat | 1547.57 | 1563.99 | **3.29** | 1524.1745 (-2.55%) | 1617.7345 (+3.44%) |
-| Bitcoin/USD | achat | 47873.45 | 47972.75 | **0.76** | 47267.912143 (-1.47%) | 49686.597857 (+3.57%) |
+| Ripple/USD | achat | 0.78414 | 0.78846 | **1.78** | 0.772543 (-2.02%) | 0.818172 (+3.77%) |
+| Ethereum/USD | achat | 1547.57 | 1564.3 | **3.35** | 1524.1745 (-2.57%) | 1617.7345 (+3.42%) |
+| Bitcoin/USD | achat | 47873.45 | 47998.25 | **0.96** | 47267.912143 (-1.52%) | 49686.597857 (+3.52%) |
 
 La position or éventuelle se voit dans la ligne « Gold » (gain latent) ; son détail est dans les rapports or.
