@@ -1,18 +1,20 @@
 # Suivi en direct des bots (démo)
 
-Mis à jour le 25/12/2026 à 11:00 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
+Mis à jour le 25/12/2026 à 11:05 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
 
 ## Comptes
 
 | Compte | Solde | Gain latent | Disponible |
 |---|---|---|---|
 | Gold | 999.53 EUR | 0.00 | 999.53 |
-| Other | 959.95 EUR | -0.93 | 815.70 |
+| Other | 959.14 EUR | -1.74 | 530.45 |
 
 ## Positions crypto (compte Other)
 
 | Crypto | Sens | Entrée | Prix actuel | Gain (€) | Stop | Objectif |
 |---|---|---|---|---|---|---|
-| Bitcoin/USD | achat | 50529.5 | 50357.15 | **-0.98** | 49693.9725 (-1.32%) | 53035.7725 (+5.32%) |
+| Bitcoin/USD | achat | 50529.5 | 50225.05 | **-1.74** | 49693.9725 (-1.06%) | 53035.7725 (+5.60%) |
+
+Ordres en attente : ETHUSD BUY à 1625.594643, XRPUSD BUY à 0.832036
 
 La position or éventuelle se voit dans la ligne « Gold » (gain latent) ; son détail est dans les rapports or.
