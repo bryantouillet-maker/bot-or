@@ -2,7 +2,7 @@
 
 - Phase : DÉMO (Capital.com démo)
 - Capital de départ de référence : 100 €  (arrêt total si le solde passe sous 90 €)
-- Solde au dernier bilan : 999,53 € (démo gold : 1 000 € au départ ; risque calculé sur base 100 €), bilan du 19/12/2026 (crypto other : 966,30 €)
+- Solde au dernier bilan : 999,53 € (démo gold : 1 000 € au départ ; risque calculé sur base 100 €), bilan du 26/12/2026 (crypto other : 949,87 €)
 - Pertes d'affilée : 1 (trade n°1, or VENTE, −0,47 €, fermé le vendredi)
 - Perte du mois en cours : 0,47 € (0,05 % du solde)
 - Pauses actives : aucune
