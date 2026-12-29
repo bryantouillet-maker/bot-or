@@ -1,18 +1,18 @@
 # Suivi en direct des bots (démo)
 
-Mis à jour le 29/12/2026 à 19:10 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
+Mis à jour le 29/12/2026 à 19:15 UTC (toutes les 5 minutes en semaine). Pour le direct seconde par seconde : appli Capital.com, comptes démo « Gold » et « Other ».
 
 ## Comptes
 
 | Compte | Solde | Gain latent | Disponible |
 |---|---|---|---|
 | Gold | 999.53 EUR | 0.00 | 999.53 |
-| Other | 950.84 EUR | 0.97 | 816.16 |
+| Other | 950.74 EUR | 0.87 | 816.00 |
 
 ## Positions crypto (compte Other)
 
 | Crypto | Sens | Entrée | Prix actuel | Gain (€) | Stop | Objectif |
 |---|---|---|---|---|---|---|
-| Ripple/USD | vente | 0.75068 | 0.74795 | **0.98** | 0.76397 (+2.14%) | 0.710811 (-4.97%) |
+| Ripple/USD | vente | 0.75068 | 0.74825 | **0.87** | 0.76397 (+2.10%) | 0.710811 (-5.00%) |
 
 La position or éventuelle se voit dans la ligne « Gold » (gain latent) ; son détail est dans les rapports or.
