@@ -39,7 +39,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 49249.55
+  "prix": 49111.95
  },
  "ETHUSD": {
   "frais_nuit": {
@@ -81,7 +81,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 1593.175
+  "prix": 1585.525
  },
  "SOLUSD": {
   "frais_nuit": {
@@ -123,7 +123,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 59.8725
+  "prix": 59.480000000000004
  },
  "XRPUSD": {
   "frais_nuit": {
@@ -165,7 +165,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 0.739525
+  "prix": 0.737845
  },
  "BNBUSD": {
   "frais_nuit": {
@@ -207,7 +207,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 463.0
+  "prix": 461.655
  },
  "ADAUSD": {
   "frais_nuit": {
@@ -249,7 +249,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 0.124058
+  "prix": 0.123167
  },
  "DOGEUSD": {
   "frais_nuit": {
@@ -291,7 +291,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 0.046027849999999995
+  "prix": 0.045897049999999995
  },
  "LTCUSD": {
   "frais_nuit": {
@@ -333,12 +333,12 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 39.879999999999995
+  "prix": 39.769999999999996
  },
  "GOLD": {
   "frais_nuit": {
-   "longRate": -0.00411,
-   "shortRate": -0.00411,
+   "longRate": -0.0168197,
+   "shortRate": 0.0085997,
    "swapChargeTimestamp": 1798840800000,
    "swapChargeInterval": 1440
   },
@@ -379,8 +379,8 @@
  },
  "SILVER": {
   "frais_nuit": {
-   "longRate": -0.00411,
-   "shortRate": -0.00411,
+   "longRate": -0.0161117,
+   "shortRate": 0.0078917,
    "swapChargeTimestamp": 1798840800000,
    "swapChargeInterval": 1440
   },
