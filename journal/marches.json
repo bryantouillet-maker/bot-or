@@ -39,7 +39,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 49460.4
+  "prix": 49333.8
  },
  "ETHUSD": {
   "frais_nuit": {
@@ -81,7 +81,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 1602.135
+  "prix": 1598.525
  },
  "SOLUSD": {
   "frais_nuit": {
@@ -123,7 +123,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 59.9325
+  "prix": 59.7425
  },
  "XRPUSD": {
   "frais_nuit": {
@@ -165,7 +165,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 0.7405250000000001
+  "prix": 0.738895
  },
  "BNBUSD": {
   "frais_nuit": {
@@ -207,7 +207,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 463.31500000000005
+  "prix": 463.08500000000004
  },
  "ADAUSD": {
   "frais_nuit": {
@@ -249,7 +249,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 0.12482099999999999
+  "prix": 0.1245565
  },
  "DOGEUSD": {
   "frais_nuit": {
@@ -291,7 +291,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 0.046261750000000004
+  "prix": 0.046069200000000005
  },
  "LTCUSD": {
   "frais_nuit": {
@@ -333,7 +333,7 @@
    "marketOrderPreference": "AVAILABLE_DEFAULT_ON",
    "trailingStopsPreference": "NOT_AVAILABLE"
   },
-  "prix": 39.9
+  "prix": 39.97
  },
  "GOLD": {
   "frais_nuit": {
@@ -362,7 +362,7 @@
    },
    "minGuaranteedStopDistance": {
     "unit": "PERCENTAGE",
-    "value": 2
+    "value": 0.125
    },
    "minStopOrProfitDistance": {
     "unit": "PERCENTAGE",
@@ -404,7 +404,7 @@
    },
    "minGuaranteedStopDistance": {
     "unit": "PERCENTAGE",
-    "value": 5
+    "value": 0.8
    },
    "minStopOrProfitDistance": {
     "unit": "PERCENTAGE",
@@ -446,7 +446,7 @@
    },
    "minGuaranteedStopDistance": {
     "unit": "PERCENTAGE",
-    "value": 5
+    "value": 0.75
    },
    "minStopOrProfitDistance": {
     "unit": "PERCENTAGE",
@@ -488,7 +488,7 @@
    },
    "minGuaranteedStopDistance": {
     "unit": "PERCENTAGE",
-    "value": 5
+    "value": 0.75
    },
    "minStopOrProfitDistance": {
     "unit": "PERCENTAGE",
@@ -572,7 +572,7 @@
    },
    "minGuaranteedStopDistance": {
     "unit": "PERCENTAGE",
-    "value": 5
+    "value": 1.5
    },
    "minStopOrProfitDistance": {
     "unit": "PERCENTAGE",
